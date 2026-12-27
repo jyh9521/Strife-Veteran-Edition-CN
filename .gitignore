@@ -1,0 +1,12 @@
+/work/
+/build/
+/dist/
+/original/
+__pycache__/
+*.pyc
+*.wad
+*.exe
+*.dll
+*.zip
+.venv/
+config.local.json

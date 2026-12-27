@@ -1,0 +1,933 @@
+role	source	target
+text	You fool! You've set off the alarm.	你这蠢货！警报被你触发了
+text	STRIFE: Veteran Edition	冲突：老兵版
+title	Veteran Edition	冲突：老兵版
+title	Quest for the Sigil	寻找圣印
+title	Trust No One (Demo)	别相信任何人（试玩版）
+title	M_NGAME	新游戏
+title	M_OPTION	选项
+title	M_LOADG	读取游戏
+title	M_SAVEG	保存游戏
+title	M_RDTHIS	帮助
+title	M_QUITG	退出游戏
+title	M_SKILL	选择难度
+title	M_JKILL	训练
+title	M_ROUGH	新兵
+title	M_HURT	老兵
+title	M_ULTRA	精英
+title	M_NMARE	血战
+title	M_ENDGAM	结束游戏
+title	M_SCRNSZ	画面大小
+title	M_SVOL	音量
+title	M_SFXVOL	音效音量
+title	M_MUSVOL	音乐音量
+title	M_VOIVOL	语音音量
+title	M_PAUSE	暂停
+title	Advanced	高级选项
+title	Show Cast	角色表
+text	Name Your Character	为角色命名
+title	Choose Campaign	选择战役
+text	MERCENARY %d	佣兵 %d
+text	Name	姓名
+text	empty slot	空存档
+text	press a key.	按任意键
+text	press a button.	按任意按钮
+text	press y or n.	按 Y 或 N
+text	press confirm or cancel.	按确认或取消
+text	are you sure you want to\nquit this great game?	确定要退出\n这个精彩的游戏吗？
+text	you can't load while in a net game!	联机游戏中不能读取存档！
+text	you can't quickload during a netgame!	联机游戏中不能快速读取！
+text	you haven't picked a\nquicksave slot yet!	你还没有选择\n快速存档栏位！
+text	you're not playing a game	你还没有开始游戏
+text	quicksave over your game named\n\n'%s'?	要快速保存并覆盖存档\n\n“%s”吗？
+text	do you want to quickload\n\n'%s'?	要快速读取存档\n\n“%s”吗？
+text	you can't start a new game\nwhile in a network game.	联机游戏中\n不能开始新游戏
+text	Messages OFF	消息：关
+text	Messages ON	消息：开
+text	you can't end a netgame!	联机游戏不能中途结束！
+text	are you sure you want\nto end the game?	确定要结束\n当前游戏吗？
+text	You can't save a netgame.	联机游戏不能存档
+text	Want to see the cast?\n\n(Spoiler alert!)	要看角色表吗？\n\n（注意剧透！）
+text	(press y to quit)	（按 Y 退出）
+text	(press confirm to quit)	（按确认退出）
+text	High detail	高细节
+text	Low detail	低细节
+text	Gamma correction OFF	伽马校正：关
+text	Gamma correction level 1	伽马校正：1 级
+text	Gamma correction level 2	伽马校正：2 级
+text	Gamma correction level 3	伽马校正：3 级
+text	Gamma correction level 4	伽马校正：4 级
+text	game saved.	游戏已保存
+text	%s saved.	已保存：%s
+text	[Message unsent]	[消息未发送]
+text	[Message Sent]	[消息已发送]
+text	You can't save when you're dead!\n\n(Press "Use" to respawn)	死亡后不能存档！\n\n（按“使用”键重生）
+text	You can't save when you're dead!	死亡后不能存档！
+text	Auto use health ON	自动用药：开
+text	Auto use health OFF	自动用药：关
+text	Conversation Text On	对话文字：开
+text	Conversation Text Off	对话文字：关
+text	You have to end your game first.	必须先结束当前游戏
+text	Do you really want to leave?	真的要离开吗？
+text	Are you sure you want to quit?	确定要退出吗？
+text	(Press Y or confirm to quit)	（按 Y 或确认退出）
+text	THIS IS NO MESSAGE!\nPage intentionally left blank.	这不是消息！\n此页特意留空
+text	please don't leave, there's more\ndemons to toast!	请别走，\n还有恶魔等着你去烤！
+text	let's beat it -- this is turning\ninto a bloodbath!	快溜吧，\n这里要血流成河了！
+text	i wouldn't leave if i were you.\ndos is much worse.	换成我就不走，\nDOS 可糟多了。
+text	you're trying to say you like dos\nbetter than me, right?	你是想说，比起我，\n你更喜欢 DOS，对吧？
+text	don't leave yet -- there's a\ndemon around that corner!	先别走，\n拐角那边有只恶魔！
+text	ya know, next time you come in here\ni'm gonna toast ya.	告诉你，下次你再来，\n我就把你烤了。
+text	go ahead and leave. see if i care.	走吧走吧，你看我在不在乎。
+text	you want to quit?\nthen, thou hast lost an eighth!	你想退出？\n那你可就少了八分之一！
+text	don't go now, there's a \ndimensional shambler waiting\nat the dos prompt!	先别走，DOS 提示符那里\n有只异次元怪物在等着！
+text	get outta here and go back\nto your boring programs.	出去吧，\n回去用你那些无聊的程序。
+text	if i were your boss, i'd \n deathmatch ya in a minute!	我要是你的老板，\n马上就跟你来场死斗！
+text	look, bud. you leave now\nand you forfeit your body count!	听着，兄弟，现在走，\n你的杀敌数就作废了！
+text	just leave. when you come\nback, i'll be waiting with a bat.	走吧。等你回来，\n我会拿着球棒等你。
+text	you're lucky i don't smack\nyou for thinking about leaving.	敢动离开的念头，\n没抽你算你走运。
+title	The Story So Far...	故事前情……
+story	You are a wandering mercenary led to the small town of Tarnhill by rumors of conflict between the Order, a well-equipped religious monarchy, and the Front, the rag tag resistance movement.  While searching for the Front you decided to take a brief rest somewhere that you thought was safe.  The Order's Acolytes have been rounding up all suspicious characters in the area.    \nYes, you happen to be one of them.    \nWhat they didn't expect, though, is the knife you keep concealed for situations just like this one... 	你是一名四处漂泊的佣兵。听说装备精良的神权王国“教团”与七拼八凑的抵抗组织“阵线”正在交战，你来到了小镇塔恩希尔。寻找阵线的途中，你在一个自以为安全的地方稍作休息。教团的侍僧一直在这一带搜捕所有可疑人物。\n没错，你正好就是其中之一。\n不过，他们没有料到，你还藏着一把刀，专门应付这样的场面……
+text	AREA  1: sanctuary	区域 1：圣堂
+text	AREA  2: town	区域 2：镇子
+text	AREA  3: front base	区域 3：阵线基地
+text	AREA  4: power station	区域 4：发电站
+text	AREA  5: prison	区域 5：监狱
+text	AREA  6: sewers	区域 6：下水道
+text	AREA  7: castle	区域 7：城堡
+text	AREA  8: Audience Chamber	区域 8：觐见厅
+text	AREA  9: Castle: Programmer's Keep	区域 9：城堡：编程者主堡
+text	AREA 10: New Front Base	区域 10：新阵线基地
+text	AREA 11: Borderlands	区域 11：边境
+text	AREA 12: the temple of the oracle	区域 12：神谕者神殿
+text	AREA 13: Catacombs	区域 13：地下墓穴
+text	AREA 14: mines	区域 14：矿场
+text	AREA 15: Fortress: Administration	区域 15：要塞：管理处
+text	AREA 16: Fortress: Bishop's Tower	区域 16：要塞：主教塔
+text	AREA 17: Fortress: The Bailey	区域 17：要塞：外庭
+text	AREA 18: Fortress: Stores	区域 18：要塞：仓储区
+text	AREA 19: Fortress: Security Complex	区域 19：要塞：安保中心
+text	AREA 20: Factory: Receiving	区域 20：工厂：收货区
+text	AREA 21: Factory: Manufacturing	区域 21：工厂：制造区
+text	AREA 22: Factory: Forge	区域 22：工厂：锻造区
+text	AREA 23: Order Commons	区域 23：教团公共区
+text	AREA 24: Factory: Conversion Chapel	区域 24：工厂：转化礼拜堂
+text	AREA 25: Catacombs: Ruined Temple	区域 25：地下墓穴：神殿废墟
+text	AREA 26: proving grounds	区域 26：试炼场
+text	AREA 27: The Lab	区域 27：实验室
+text	AREA 28: Alien Ship	区域 28：外星飞船
+text	AREA 29: Entity's Lair	区域 29：实体巢穴
+text	AREA 30: Abandoned Front Base	区域 30：废弃的阵线基地
+text	AREA 31: Training Facility	区域 31：训练设施
+text	AREA 35: Factory: Production	区域 35：工厂：生产区
+text	AREA 36: Castle Clash	区域 36：城堡冲突
+text	AREA 37: Killing Grounds	区域 37：杀戮场
+text	AREA 38: Ordered Chaos	区域 38：有序的混乱
+text	DEMO  1: Sanctuary	试玩 1：圣堂
+text	DEMO  2: Town	试玩 2：镇子
+text	DEMO  3: Movement Base	试玩 3：阵线基地
+text	Fucker!	混蛋！
+text	--SPLAT-- Instant wall art.	——噗嗤——当场变成壁画
+text	That had to hurt!	肯定很疼！
+text	Smackings!	揍扁你！
+text	Gib-O-Matic baby.	自动碎尸机，宝贝
+text	Burn!  Yah! Yah!	烧吧！哈！哈！
+text	Buh-Bye!	拜拜！
+text	Sizzle chest!	烤胸肉！
+text	That sucked!	真逊！
+text	Mommy?	妈妈？
+text	You mumble to yourself	你喃喃自语
+text	Who's there?	谁在那儿？
+text	You scare yourself	你把自己吓了一跳
+text	You start to rave	你开始胡言乱语
+text	You've lost it...	你疯了……
+text	Follow Mode ON	跟随模式：开
+text	Follow Mode OFF	跟随模式：关
+text	Grid ON	网格：开
+text	Grid OFF	网格：关
+text	Marked Spot	已标记地点
+text	%s %d	%s %d
+text	Last Mark Cleared	已清除上一个标记
+text	Music Change	切换音乐
+text	IMPOSSIBLE SELECTION	无效的选择
+text	You're Invincible!	你无敌了！
+text	You're a looney!	你疯了！
+text	Very Happy Ammo Added	弹药全部补满
+text	Ammo Added	已补充弹药
+text	No Clipping Mode ON	穿墙模式：开
+text	No Clipping Mode OFF	穿墙模式：关
+text	Bzrk, Inviso, Mask, Health, Pack, Stats	狂暴、隐身、面具、生命、背包、属性
+text	Power-up Toggled	已切换强化效果
+text	... doesn't suck - GM	……还不赖 - GM
+text	Changing Level...	正在切换关卡……
+text	Development mode ON.	开发模式：开
+text	devparm ON	devparm：开
+text	devparm OFF	devparm：关
+text	Keys removed	已移除钥匙
+text	Cheater Keys Added	已添加作弊钥匙
+text	STEALTH BOOTS ON	潜行靴：开
+text	STEALTH BOOTS OFF	潜行靴：关
+text	you got the stuff!	东西到手！
+text	Spawning to spot	正在传送到指定地点
+text	Kill 'em.  Kill 'em All	杀，杀光他们
+text	YOU GOT THE MIDAS TOUCH, BABY	你有点石成金的本事，宝贝
+text	INVALID ITEM	无效的物品
+text	You got %s	你得到了%s
+text	You got the stuff	东西到手
+text	Player 1 left the game	玩家 1 离开了游戏
+text	%s is turbo!	%s 开启了加速！
+text	Press escape to quit.	按 Esc 退出
+text	NET GAME	联机游戏
+text	Find help	寻找援助
+text	you didn't have a body!	你没有尸体！
+title	FRAGS	击杀
+text	Blue Team Score	蓝队得分
+text	Red Team Score	红队得分
+text	Blue Team	蓝队
+text	Red Team	红队
+text	New Area	新区域
+text	ACHIEVEMENTS ARE DISABLED	成就已禁用
+text	%s now %.27s	%s 改名为 %.27s
+text	Talking to: %c	发送给：%c
+text	Changing Name:	修改姓名：
+text	You need an id card	需要身份卡
+text	You need an id badge	需要身份徽章
+text	You need a pass card	需要通行卡
+text	You need a gold key	需要金钥匙
+text	You need a silver key	需要银钥匙
+text	You need a brass key	需要铜钥匙
+text	Hand print not on file	掌纹不在档案中
+text	You don't have the key to the prison	你没有监狱钥匙
+text	You don't have the key	你没有钥匙
+text	You need an id card to open this door	需要身份卡才能打开这扇门
+text	You need a pass card key to open this door	需要通行卡才能打开这扇门
+text	You need an id badge to open this door	需要身份徽章才能打开这扇门
+text	That doesn't seem to work	好像不管用
+text	That doesn't seem to work!	好像不管用！
+text	THIS AREA IS ONLY AVAILABLE IN THE RETAIL VERSION OF STRIFE	此区域仅在《冲突》零售版中开放
+text	You need the chalice!	需要圣杯！
+text	You need the Oracle Pass!	需要神谕者通行证！
+text	You need the Blue Crystal	需要蓝水晶
+text	You need the Red Crystal	需要红水晶
+text	Congratulations! You have completed the training area.	恭喜！你已完成训练区
+text	Incoming Message...	收到讯息……
+text	Incoming Message from BlackBird...	收到黑鸟的讯息……
+text	Entering%s	进入：%s
+text	%02d:%02d time left	剩余时间 %02d:%02d
+text	You found a secret area!	你发现了秘密区域！
+text	You've freed the prisoners!	你解救了囚犯！
+text	You've destroyed the Converter!	你摧毁了转化器！
+text	%s chalice returned to base!	%s圣杯已送回基地！
+text	%s team chalice recovered!	%s队圣杯已夺回！
+text	%s team chalice stolen!	%s队圣杯被夺走！
+text	%s team scores! (%d/%d)	%s队得分！（%d/%d）
+text	Blue	蓝
+text	Red	红
+text	You have super strength!	你获得了超强力量！
+text	You have a feeling that it wasn't to be touched...%s	你觉得它不该被触碰……%s
+text	Whatever it is, it doesn't belong in this world...%s	不管它是什么，都不属于这个世界……%s
+text	It must do something...%s	它一定有什么用……%s
+text	You picked up the %s.	拾取：%s
+text	You picked up the item.	拾取了物品
+text	You cannot hold any more.	你拿不下更多了
+text	%s killed %s	%s 杀死了 %s
+text	You're dead!  You set off the alarm.	你死定了！你触发了警报
+text	You Fool!  You've set off the alarm	你这蠢货！你触发了警报
+text	Item	物品
+text	You used the %s.	使用：%s
+text	The scanner won't work without a map!	没有地图，扫描仪无法使用！
+dialogue	You seem fine to me.	我看你没什么事。
+text	Stamina +10!	耐力 +10！
+text	Accuracy +10!	精准 +10！
+text	BlackBird is listening...	黑鸟正在听……
+text	%s for %d	%s，%d 金币
+text	You seem to have enough!	你的好像已经够了！
+text	Person	人
+text	BYE!	再见！
+text	Thanks, Bye!	谢谢，再见！
+text	See you later!	回头见！
+title	Capture the Chalice	夺取圣杯
+title	Results	结果
+text	Blue Team Wins the Match!	蓝队获胜！
+text	Red Team Wins the Match!	红队获胜！
+text	The Match is a Draw!	双方平局！
+title	Cast of Characters	角色表
+text	THE MERCENARY	佣兵
+text	BEGGAR	乞丐
+text	REBEL	叛军
+text	ACOLYTE	侍僧
+title	CRUSADER	十字军
+text	SENTINEL	哨卫
+text	STALKER	潜猎者
+text	REAVER	掠夺者
+text	TEMPLAR	圣殿骑士
+text	INQUISITOR	审判官
+text	THE PROGRAMMER	编程者
+text	THE BISHOP	主教
+text	THE LOREMASTER	博学者
+text	SPECTRE	幽魂
+text	THE ONE GOD???	唯一真神？？？
+text	PRIEST	祭司
+text	Weapon Smith	武器匠
+text	Bar Keep	酒保
+text	Med patch	急救贴
+text	Medical kit	医疗包
+text	Surgery Kit	手术包
+text	Degnin Ore	德格宁矿石
+text	Metal Armor	金属护甲
+text	Leather Armor	皮甲
+text	Base Key	基地钥匙
+text	Govs Key	总督钥匙
+text	Passcard	通行卡
+text	ID Badge	身份徽章
+text	Prison Key	监狱钥匙
+text	Severed Hand	断手
+text	Power1 Key	电力钥匙 1
+text	Power2 Key	电力钥匙 2
+text	Power3 Key	电力钥匙 3
+text	Gold Key	金钥匙
+text	ID Card	身份卡
+text	Silver Key	银钥匙
+text	Oracle Key	神谕者钥匙
+text	Military ID	军用证件
+text	Order Key	教团钥匙
+text	Warehouse Key	仓库钥匙
+text	Brass Key	铜钥匙
+text	Red Crystal Key	红水晶钥匙
+text	Blue Crystal Key	蓝水晶钥匙
+text	Chapel Key	礼拜堂钥匙
+text	Catacomb Key	地下墓穴钥匙
+text	Security Key	安保钥匙
+text	Core Key	核心钥匙
+text	Mauler Key	粉碎者钥匙
+text	Factory Key	工厂钥匙
+text	MINE KEY	矿场钥匙
+text	New Key5	新钥匙 5
+text	Shadow armor	暗影护甲
+text	Environmental Suit	防护服
+text	Guard Uniform	守卫制服
+text	Officer's Uniform	军官制服
+text	map	地图
+text	scanner	扫描仪
+text	Teleporter Beacon	传送信标
+text	Targeter	瞄准器
+text	coin	金币
+text	10 gold	10 枚金币
+text	25 gold	25 枚金币
+text	50 gold	50 枚金币
+text	300 gold	300 枚金币
+text	ring	戒指
+text	Offering Chalice	供奉圣杯
+text	ear	耳朵
+text	Communicator	通讯器
+text	HE-Grenade Rounds	高爆榴弹
+text	Phosphorus-Grenade Rounds	白磷榴弹
+text	clip of bullets	子弹（一匣）
+text	ammo	弹药
+text	mini missiles	微型飞弹
+text	crate of missiles	飞弹（一箱）
+text	energy pod	能量匣
+text	energy pack	能量包
+text	poison bolts	毒箭
+text	electric bolts	电击箭
+text	ammo satchel	弹药包
+text	assault gun	突击枪
+text	flame thrower	喷火器
+text	flame thrower parts	喷火器零件
+text	mini missile launcher	微型飞弹发射器
+text	mauler	粉碎者
+text	crossbow	弩
+text	Grenade launcher	榴弹发射器
+text	SIGIL	圣印
+text	rat buddy	老鼠伙伴
+text	BROKEN POWER COUPLING	损坏的电力耦合器
+text	Health	生命
+text	info	情报
+text	alarm	警报
+text	Prison pass	监狱通行证
+text	report	报告
+text	Toughness	耐力
+text	Accuracy	精准
+text	Oracle Pass	神谕者通行证
+text	quest4	任务 4
+text	quest5	任务 5
+text	quest6	任务 6
+text	You've Blown Up the Crystal	你炸毁了水晶
+text	You've Blown Up the Gates	你炸毁了大门
+text	You Killed the Bishop!	你杀死了主教！
+text	You've Killed The Oracle!	你杀死了神谕者！
+text	You Killed Macil!	你杀死了马西尔！
+text	You've Killed The Loremaster!	你杀死了博学者！
+text	You've Blown Up the Computer	你炸毁了电脑
+text	Blue Flag Spot	蓝旗点
+text	Red Flag Spot	红旗点
+text	Red Talisman	红色护符
+text	Green Talisman	绿色护符
+text	Blue Talisman	蓝色护符
+dialogue	PLEASE DON'T HURT ME.	请别伤害我。
+dialogue	IF YOU'RE LOOKING TO HURT ME, I'M \nNOT REALLY WORTH THE EFFORT.	你要是想伤害我，我真不值得你费这个劲。
+dialogue	I DON'T KNOW ANYTHING.	我什么都不知道。
+dialogue	GO AWAY OR I'LL CALL THE GUARDS!	走开，不然我就叫守卫了！
+dialogue	I WISH SOMETIMES THAT ALL THESE \nREBELS WOULD JUST LEARN THEIR \nPLACE AND STOP THIS NONSENSE.	有时候我真希望那些叛军能安分守己，别再胡闹了。
+dialogue	JUST LEAVE ME ALONE, OK?	别来烦我，行吗？
+dialogue	I'M NOT SURE, BUT SOMETIMES I THINK \nTHAT I KNOW SOME OF THE ACOLYTES.	我不敢肯定，但有时候觉得，有些侍僧我好像认识。
+dialogue	THE ORDER'S GOT EVERYTHING AROUND HERE PRETTY WELL LOCKED UP TIGHT.	教团把这一带管得严严实实。
+dialogue	THERE'S NO WAY THAT THIS IS JUST A \nSECURITY FORCE.	这绝不可能只是一支治安部队。
+dialogue	I'VE HEARD THAT THE ORDER IS REALLY \nNERVOUS ABOUT THE FRONT'S \nACTIONS AROUND HERE.	听说阵线在这一带活动，让教团相当紧张。
+dialogue	THERE'S NO WAY THE ORDER WILL \nSTAND AGAINST US.	教团绝对挡不住我们。
+dialogue	WE'RE ALMOST READY TO STRIKE. \nMACIL'S PLANS ARE FALLING IN PLACE.	我们就快准备好出击了，马西尔的计划正在一步步实现。
+dialogue	WE'RE ALL BEHIND YOU, DON'T WORRY.	别担心，我们都支持你。
+dialogue	DON'T GET TOO CLOSE TO ANY OF THOSE BIG ROBOTS. THEY'LL MELT YOU DOWN \nFOR SCRAP!	别离那些大机器人太近，它们会把你熔成废料！
+dialogue	THE DAY OF OUR GLORY WILL SOON \nCOME, AND THOSE WHO OPPOSE US WILL \nBE CRUSHED!	我们的荣耀之日就要到来，与我们为敌的人都将被碾碎！
+dialogue	DON'T GET TOO COMFORTABLE. WE'VE \nSTILL GOT OUR WORK CUT OUT FOR US.	别太放松，我们还有硬仗要打。
+dialogue	MACIL SAYS THAT YOU'RE THE NEW \nHOPE. BEAR THAT IN MIND.	马西尔说你是新的希望。记住这一点。
+dialogue	ONCE WE'VE TAKEN THESE CHARLATANS DOWN, WE'LL BE ABLE TO REBUILD THIS WORLD AS IT SHOULD BE.	等打倒了这帮骗子，我们就能把这个世界重建成它该有的样子。
+dialogue	REMEMBER THAT YOU AREN'T FIGHTING \nJUST FOR YOURSELF, BUT FOR \nEVERYONE HERE AND OUTSIDE.	记住，你不只是在为自己战斗，也是在为这里和外面的每一个人战斗。
+dialogue	AS LONG AS ONE OF US STILL STANDS, \nWE WILL WIN.	只要我们还有一个人站着，胜利就是我们的。
+dialogue	MOVE ALONG,  PEASANT.	走开，贱民。
+dialogue	FOLLOW THE TRUE FAITH, ONLY THEN \nWILL YOU BEGIN TO UNDERSTAND.	追随真正的信仰，你才会开始明白。
+dialogue	ONLY THROUGH DEATH CAN ONE BE \nTRULY REBORN.	唯有经历死亡，才能真正重生。
+dialogue	I'M NOT INTERESTED IN YOUR USELESS \nDRIVEL.	我对你的废话没兴趣。
+dialogue	IF I HAD WANTED TO TALK TO YOU I \nWOULD HAVE TOLD YOU SO.	我要是想跟你说话，早就告诉你了。
+dialogue	GO AND ANNOY SOMEONE ELSE!	去烦别人！
+dialogue	KEEP MOVING!	别停下！
+dialogue	IF THE ALARM GOES OFF, JUST STAY OUT OF OUR WAY!	警报要是响了，就别挡我们的路！
+dialogue	THE ORDER WILL CLEANSE THE WORLD \nAND USHER IT INTO THE NEW ERA.	教团将净化世界，迎来新的纪元。
+dialogue	PROBLEM?  NO, I THOUGHT NOT.	有问题吗？没有，我想也是。
+dialogue	ALMS FOR THE POOR?	可怜可怜穷人吧？
+dialogue	WHAT ARE YOU LOOKING AT, SURFACER?	看什么看，地上人？
+dialogue	YOU WOULDN'T HAVE ANY EXTRA FOOD, WOULD YOU?	你有没有多余的吃的？
+dialogue	YOU SURFACE PEOPLE WILL NEVER \nUNDERSTAND US.	你们地上人永远不会理解我们。
+dialogue	HA, THE GUARDS CAN'T FIND US. THOSE \nIDIOTS DON'T EVEN KNOW WE EXIST.	哈，守卫找不到我们。那帮白痴根本不知道有我们这些人。
+dialogue	ONE DAY EVERYONE BUT THOSE WHO \nSERVE THE ORDER WILL BE FORCED \nTO JOIN US.	总有一天，除了给教团卖命的，所有人都会被迫来和我们作伴。
+dialogue	STARE NOW, BUT YOU KNOW THAT THIS \nWILL BE YOUR OWN FACE ONE DAY.	你尽管盯着看，可你知道，总有一天你也会变成这副模样。
+dialogue	THERE'S NOTHING MORE ANNOYING \nTHAN A SURFACER WITH AN ATTITUDE!	没有什么比摆架子的地上人更讨厌了！
+dialogue	THE ORDER WILL MAKE SHORT WORK OF YOUR PATHETIC FRONT.	教团很快就会收拾掉你们那可怜的阵线。
+dialogue	WATCH YOURSELF SURFACER. WE KNOW OUR ENEMIES!	小心点，地上人。谁是敌人，我们清楚得很！
+dialogue	WE ARE THE HANDS OF FATE. TO EARN \nOUR WRATH IS TO FIND OBLIVION!	我们是命运之手，触怒我们的人必将湮灭！
+dialogue	THE ORDER WILL CLEANSE THE WORLD \nOF THE WEAK AND CORRUPT!	教团将涤净世上的软弱与腐败！
+dialogue	OBEY THE WILL OF THE MASTERS!	服从主人们的意志！
+dialogue	LONG LIFE TO THE BROTHERS OF THE \nORDER!	教团的弟兄们万岁！
+dialogue	FREE WILL IS AN ILLUSION THAT BINDS \nTHE WEAK MINDED.	自由意志不过是束缚弱者的幻觉。
+dialogue	POWER IS THE PATH TO GLORY. TO \nFOLLOW THE ORDER IS TO WALK THAT \nPATH!	力量是通往荣耀的道路，追随教团，就是踏上这条路！
+dialogue	TAKE YOUR PLACE AMONG THE \nRIGHTEOUS, JOIN US!	成为义人中的一员，加入我们吧！
+dialogue	THE ORDER PROTECTS ITS OWN.	教团会保护自己人。
+dialogue	ACOLYTES?  THEY HAVE YET TO SEE THE FULL GLORY OF THE ORDER.	侍僧？他们还没见识过教团的全部荣光。
+dialogue	IF THERE IS ANY HONOR INSIDE THAT \nPATHETIC SHELL OF A BODY, \nYOU'LL ENTER INTO THE ARMS OF THE \nORDER.	你那可怜的躯壳里要是还有一点荣誉感，就投入教团的怀抱吧。
+title	Start Game	开始游戏
+title	Multiplayer	多人游戏
+title	Options	选项
+title	Quit	退出
+title	Gameplay	游戏
+title	Keyboard	键盘
+title	Mouse	鼠标
+title	Gamepad	手柄
+title	Controller	控制器
+title	Graphics	画面
+title	Audio	声音
+title	About	关于
+title	Always Run	始终奔跑
+title	Autoaim	自动瞄准
+title	Classic Mode	经典模式
+title	Crosshair	准星
+title	Damage Indicator	受击方向提示
+title	Fast Enemies	敌人加速
+title	Fullscreen HUD	全屏状态栏
+title	Machines Respawn	机械敌人重生
+title	Maximum Gore	血腥效果加强
+title	Show Dialogue	显示对话文字
+title	Weapon Recoil	武器后坐力
+title	Gameplay Options	游戏选项
+title	Functions	功能
+title	Inventory	物品栏
+title	Menus	菜单
+title	Movement	移动
+title	Weapons	武器
+title	Help	帮助
+title	Save Game	保存游戏
+title	Load Game	读取游戏
+title	Sound Volume	音量
+title	Toggle Auto Health	切换自动用药
+title	Quick Save	快速保存
+title	End Game	结束游戏
+title	Toggle Subtitles	切换字幕
+title	Quick Load	快速读取
+title	Adjust Gamma	调整伽马
+title	Scroll Left	向左滚动
+title	Scroll Right	向右滚动
+title	Scroll to Home	滚动到开头
+title	Scroll to End	滚动到末尾
+title	Use Current Item	使用当前物品
+title	Drop Current Item	丢弃当前物品
+title	Query Current Item	查看当前物品
+title	Use Health Item	使用治疗物品
+title	View Status	查看状态
+title	View Mission	查看任务
+title	View Keys	查看钥匙
+title	Toggle Map View	开关地图
+title	Scroll North	向北滚动
+title	Scroll South	向南滚动
+title	Scroll East	向东滚动
+title	Scroll West	向西滚动
+title	Zoom In	放大
+title	Zoom Out	缩小
+title	Max Zoom	最大范围
+title	Follow Mode	跟随模式
+title	Mark Spot	标记地点
+title	Clear Last Mark	清除上一个标记
+title	Automap	自动地图
+title	Toggle Menus	开关菜单
+title	Previous Item	上一项
+title	Next Item	下一项
+title	Decrease Value	减小数值
+title	Increase Value	增大数值
+title	Go Back	返回
+title	Activate Item	启用选项
+title	Answer Yes	回答“是”
+title	Answer No	回答“否”
+title	Screen Size Up	增大画面
+title	Screen Size Down	缩小画面
+title	Screenshot	截图
+title	Move Forward	前进
+title	Move Backward	后退
+title	Strafe Left	左平移
+title	Strafe Right	右平移
+title	Turn Left	左转
+title	Turn Right	右转
+title	Attack	攻击
+title	Use / Activate	使用/启动
+title	Strafe On	平移切换
+title	Run	奔跑
+title	Jump	跳跃
+title	Look Up	向上看
+title	Look Down	向下看
+title	Center View	视角回正
+title	Punch Dagger	拳刃
+title	Assault Rifle	突击枪
+title	Mini-Missile Launcher	微型飞弹发射器
+title	Flamethrower	喷火器
+title	Sigil of the One God	唯一真神的圣印
+title	Previous Weapon	上一把武器
+title	Next Weapon	下一把武器
+title	Sensitivity X	水平灵敏度
+title	Sensitivity Y	垂直灵敏度
+title	Enable Acceleration	启用加速
+title	Acceleration	加速度
+title	Threshold	阈值
+title	Overall Scale	总倍率
+title	Smoothing	平滑
+title	Mouselook	鼠标视角
+title	Invert Mouselook	反转鼠标视角
+title	Bind Buttons...	绑定按键……
+title	Mouse Options	鼠标选项
+title	Use	使用
+title	Prev Weapon	上一把武器
+title	Forward	前进
+title	Backward	后退
+title	Use Inventory	使用物品
+title	Inventory Left	物品栏左移
+title	Inventory Right	物品栏右移
+title	Mouse Buttons	鼠标按键
+title	Basic Settings	基本设置
+title	Lights	光照
+title	Sprites	精灵图
+title	Graphics Options	画面选项
+title	Resolution	分辨率
+title	Fullscreen	全屏
+title	Hide Window Border	隐藏窗口边框
+title	High Quality	高画质
+title	Linear Filtering	线性过滤
+title	Interpolation	插值
+title	Cap Framerate	限制帧率
+title	Textured Automap	贴图地图
+title	Field of View	视野
+title	Dynamic Lights	动态光照
+title	Dynamic Light Type	动态光照类型
+title	Lightmaps	光照贴图
+title	Decals	贴花
+title	Max Decals	贴花上限
+title	Outline Items	物品描边
+title	Graphics - Basic	画面 - 基本
+title	Bloom	泛光
+title	Bloom Threshold	泛光阈值
+title	Shading Effects	明暗效果
+title	Graphics - Lights	画面 - 光照
+title	Sprite Clipping	精灵图裁剪
+title	Graphics - Sprites	画面 - 精灵图
+title	Enable VSync	垂直同步
+title	Force Frame Finish	强制完成帧
+title	Fullscreen AA	全屏抗锯齿
+title	Motion Blur	动态模糊
+title	Motion Blur Samples	动态模糊采样
+title	Motion Blur Speed	动态模糊速度
+title	Graphics - Advanced	画面 - 高级
+title	Sfx Volume	音效音量
+title	Voice Volume	语音音量
+title	Music Volume	音乐音量
+title	Music Type	音乐类型
+title	Music Test	音乐试听
+title	Audio Options	声音选项
+title	CEO:	首席执行官：
+title	CFO:	首席财务官：
+title	Business Dev:	业务拓展：
+title	Producers:	制作人：
+title	Strife By:	《冲突》原作：
+title	Code & Design:	程序与设计：
+title	Console Port:	主机移植：
+title	Artwork:	美术：
+title	QA Lead:	测试主管：
+title	QA Testers:	测试：
+title	Special Thanks:	特别感谢：
+title	Create Public Lobby	创建公开大厅
+title	Create Private Lobby	创建私人大厅
+title	Lobby Search	搜索大厅
+title	Invite Friends	邀请好友
+title	Game Settings	游戏设置
+title	Set CTC Team	选择夺杯队伍
+title	Change State	切换准备状态
+title	Leave Lobby	离开大厅
+title	Multiplayer Lobby	多人游戏大厅
+title	Fast Monsters	敌人加速
+title	Game Type	游戏类型
+title	No Monsters	无敌人
+title	Randomize Items	随机物品
+title	Skill Level	难度
+title	Start on Map	起始地图
+title	Time Limit	时间限制
+title	Training	训练
+title	Rookie	新兵
+title	Veteran	老兵
+title	Elite	精英
+title	Bloodbath	血战
+title	Deathmatch	死斗
+title	AltDeath	变体死斗
+title	Quality	质量
+title	Fast	快速
+title	Yaw	偏航
+title	Roll	翻滚
+title	Inverse Roll	反向翻滚
+title	Action	行动
+title	Castle	城堡
+title	Danger	危险
+title	Dark	黑暗
+title	Darker	更黑暗
+title	Drone	工奴
+title	End	终结
+title	Fight	战斗
+title	Happy	欢乐
+title	Industry	工业
+title	Intro	开场
+title	Logo	标志
+title	March	行军
+title	Mood	氛围
+title	Panther	黑豹
+title	Sad	悲伤
+title	Slide	滑行
+title	Strike	出击
+title	Suspense	悬疑
+title	Tavern	酒馆
+title	Tech	科技
+title	Tribal	部落
+title	On	开
+title	Off	关
+title	Auto	自动
+title	None	无
+title	Up	上
+title	Down	下
+title	Left	左
+title	Right	右
+title	Middle	中键
+title	Wheel Up	滚轮上
+title	Wheel Down	滚轮下
+title	Button 6	按键 6
+title	Button 7	按键 7
+title	Button 8	按键 8
+title	(Backspace to unbind)	（退格键解除绑定）
+title	(Press bound key to unbind)	（按已绑定的键解除）
+title	(Please wait)	（请稍候）
+title	(Please wait...)	（请稍候……）
+title	(Press confirm or cancel)	（按确认或取消）
+title	(Wait to cancel)	（等待即可取消）
+title	+ = Back	+ = 返回
+title	+ = Menu	+ = 菜单
+title	A = Confirm	A = 确认
+title	A = Select	A = 选择
+title	B = Back	B = 返回
+title	B = Cancel	B = 取消
+title	Apply Profile	应用预设
+title	Axes	摇杆轴
+title	Click a button...	点击鼠标按键……
+title	Press a key...	按下按键……
+title	Push a stick or pad.	推动摇杆或触摸板
+title	Push a stick.	推动摇杆
+title	Release all buttons.	松开所有按钮
+title	Release all sticks.	松开所有摇杆
+title	Release all sticks/pads.	松开所有摇杆和触摸板
+title	Controller Options	控制器选项
+title	Creating lobby...	正在创建大厅……
+title	Joining lobby...	正在加入大厅……
+title	Refreshing list...	正在刷新列表……
+title	Searching...	正在搜索……
+title	Refresh...	刷新……
+title	Lobbies	大厅
+title	Lobby creation failed.	创建大厅失败
+title	Lobby join failed.	加入大厅失败
+title	No lobbies available.	没有可用的大厅
+title	Players in Lobby	大厅内的玩家
+title	Player State	玩家状态
+title	Ready	已准备
+title	Not Ready	未准备
+title	Current Device: %s	当前设备：%s
+title	Unknown Device	未知设备
+title	No gamepads available.	没有可用的手柄
+title	Select Device	选择设备
+title	Default	默认
+title	Enable	启用
+title	Gamepad Automap	手柄 - 地图
+title	Gamepad Axes	手柄 - 摇杆轴
+title	Gamepad Devices	手柄 - 设备
+title	Gamepad Inventory	手柄 - 物品栏
+title	Gamepad Menu	手柄 - 菜单
+title	Gamepad Movement	手柄 - 移动
+title	Gamepad Options	手柄选项
+title	Gyroscope	陀螺仪
+title	Horiz. Sensitivity	水平灵敏度
+title	Verti. Sensitivity	垂直灵敏度
+title	Turn Sensitivity	转向灵敏度
+title	Look Sensitivity	视角灵敏度
+title	Turning Style	转向方式
+title	Invert Look Axis	反转视角轴
+title	Invert Move Axis	反转移动轴
+title	Invert Strafe Axis	反转平移轴
+title	Invert Turn Axis	反转转向轴
+title	Look Up/Down	上下看
+title	Move Forward/Back	前进/后退
+title	Strafe Left/Right	左右平移
+title	Turn Left/Right	左右转向
+title	Menu	菜单
+title	L STICK	左摇杆
+title	R STICK	右摇杆
+title	L Stick X	左摇杆 X
+title	L Stick Y	左摇杆 Y
+title	R Stick X	右摇杆 X
+title	R Stick Y	右摇杆 Y
+title	L Trigger	左扳机
+title	R Trigger	右扳机
+title	Left X	左 X
+title	Left Y	左 Y
+title	Right X	右 X
+title	Right Y	右 Y
+title	Press L Stick	按下左摇杆
+title	Press R Stick	按下右摇杆
+title	Reset controls to defaults?	恢复默认按键吗？
+title	Joy-Cons connected to console	已连接主机的 Joy-Con
+title	Switch Pro Controller compatible	兼容 Switch Pro 手柄
+text	Toggle automatic aim assistance on or off. If off, you'll need to be exactly on the mark to hit enemies above or below.	开启或关闭自动瞄准辅助。关闭后，必须准确瞄准，才能打中高处或低处的敌人。
+title	You will run automatically, the run button will make you walk instead.	默认奔跑，按住奔跑键则改为行走。
+text	The game will behave as much as possible like the original "Strife: Quest for the Sigil", even including some bugs.	尽量还原初版《冲突：寻找圣印》的表现，连部分漏洞也一并保留。
+text	If enabled along with interpolation, the game will cap to 60 FPS. Uses less CPU, saves laptop battery power. Vsync overrides this.	与插值同时启用时，帧率上限为 60。可降低处理器占用，节省笔记本电量。垂直同步优先于此项。
+text	A directional HUD arrow to help you figure out where those bullets came from, so you can get some payback.	用方向箭头提示子弹从哪里射来，方便你以牙还牙。
+text	Select the type of game that will be played. Deathmatch is normal rules; AltDeath adds item respawning, and weapons don't stay.	选择游戏类型。死斗为普通规则；变体死斗中物品会重生，武器不会留在原地。
+text	For this game only, enemies attack with extreme aggression! Not for the assassin with a faint heart.	仅对本局有效，敌人的进攻会极其猛烈！胆小的刺客请勿尝试。
+title	Use left or right to choose a track, and select to play.	用左右键选择曲目，按确认播放
+text	Use left or right to choose a track, and click or press confirm to play.	用左右键选择曲目，点击或按确认播放。
+text	In memory of composer Morey Goldstein.	纪念作曲家 Morey Goldstein
+text	Select fullscreen or windowed mode. You must restart for this setting to take effect.	选择全屏或窗口模式，重启游戏后生效。
+title	Toggle drawing of the fullscreen heads-up display.	开启或关闭全屏状态栏
+title	View and change more options for the high quality renderer.	查看和更改高画质渲染器的更多选项
+text	Determines strength of the bloom effect. A lower threshold creates a more powerful effect.	决定泛光效果的强度，阈值越低，效果越强。
+text	Enable decals on walls, floors, and ceilings in the high quality renderer.	在高画质渲染器中启用墙面、地面和天花板的贴花
+title	Toggle dynamic lights in the high quality renderer.	开启或关闭高画质渲染器的动态光照
+text	Choose a dynamic lighting model. "Quality" looks more like real light, but requires more horsepower.	选择动态光照模型。“质量”更接近真实光线，但对性能要求更高。
+text	Toggle bloom in the high quality renderer. When enabled, bright areas will be emphasized through high dynamic range.	开启或关闭高画质渲染器的泛光。启用后，会通过高动态范围突出明亮区域。
+text	Toggle fullscreen anti-aliasing in the high quality renderer. Smoothes out the edges of walls.	开启或关闭高画质渲染器的全屏抗锯齿，使墙壁边缘更平滑。
+title	Toggle motion blur effect in the high quality renderer.	开启或关闭高画质渲染器的动态模糊
+text	Select the high quality true 3D renderer or the original software mode. You must restart for this setting to take effect.	选择高画质真 3D 渲染器或原版软件渲染，重启游戏后生效。
+text	Avoids screen tearing in high quality renderer but limits FPS. You must restart for this setting to take effect.	避免高画质渲染器出现画面撕裂，但会限制帧率，重启游戏后生效。
+text	Clip sprites in the high quality renderer in the same way the original game did in software.	让高画质渲染器按原版软件渲染的方式裁剪精灵图
+text	Forces all GL drawing to finish before the end of a frame. Recommended for AMD Radeon 4800 series cards and lower.	强制在每帧结束前完成所有 GL 绘制，建议 AMD Radeon 4800 系列及更低型号的显卡使用。
+text	Toggle static lightmaps in the high quality renderer. Does not take effect until a new level or game is started.	开启或关闭高画质渲染器的静态光照贴图，进入新关卡或开始新游戏后生效。
+text	Toggle linear filtering in the high quality renderer. This trades fine pixel art detail for a smooth appearance.	开启或关闭高画质渲染器的线性过滤。画面会更平滑，但会损失像素细节。
+text	Set the maximum number of decals. Range is from 16 to 128.	设置贴花的最大数量，范围为 16 到 128。
+text	Set the view FOV. Range is from 74.0 to 110.0.	设置视野角度，范围为 74.0 到 110.0。
+text	Number of samples taken for motion blur. More is higher quality, but requires more processing power. Scale is logarithmic.	动态模糊的采样数。数值越大，质量越高，但对性能要求也越高。刻度为对数。
+title	Speed of motion blur effect.	动态模糊效果的速度
+text	Highlight important items in the game world with a blinking outline. Requires high quality renderer.	用闪烁的描边突出重要物品，需要高画质渲染器。
+title	A persistent crosshair will be displayed for better aiming.	始终显示准星，便于瞄准。
+text	A persistent crosshair will be displayed for better aiming. Requires the high quality renderer.	始终显示准星，便于瞄准。需要高画质渲染器。
+title	Toggle display of floor textures on the automap.	开启或关闭地图上的地面贴图
+text	Toggle display of floor textures on the automap in the high quality renderer.	开启或关闭高画质渲染器中地图上的地面贴图
+text	Toggle shading effects on walls, floors, ceilings, and sprites.	开启或关闭墙面、地面、天花板和精灵图的明暗效果
+text	Toggle shading effects on walls, floors, ceilings, and sprites in the high quality renderer.	开启或关闭高画质渲染器中墙面、地面、天花板和精灵图的明暗效果
+text	When enabled, moving objects will change positions smoothly, even between animation frames.	启用后，移动的物体在动画帧之间也会平滑改变位置。
+text	Use the overlay to invite friends you want to play with into your lobby.	通过 Steam 界面邀请好友加入你的大厅
+text	A katar you keep hidden for stealh attacks. Becomes more powerful with stamina upgrades.	你暗藏的拳刃，用于潜行攻击。耐力升级后威力更大。
+text	The crossbow can fire electric and poison bolts. Poison bolts can kill humans in one hit, and are highly stealthy.	弩可以发射电击箭和毒箭。毒箭对人类一击致命，而且十分隐蔽。
+text	Fully automatic, this weapon is the Front's mainstay. Go light on the trigger or you'll chew through your ammo in no time.	全自动武器，阵线的主力装备。扣扳机要克制，不然弹药转眼就会打光。
+text	The mini-missile launcher is fast and packs a punch. Use at a good range, or you'll take damage too.	微型飞弹发射器射速快，威力强。要保持距离使用，否则也会伤到自己。
+text	Fires high explosive and white phosphorous rounds. Extremely powerful, and extremely dangerous. Don't blow yourself up!	可发射高爆榴弹和白磷榴弹。威力极大，也极其危险。别把自己炸了！
+text	Made from parts torn off a downed Crusader. Immolates humans, but is less effective against machines.	用倒下的十字军身上拆下的零件制成。能把人类烧成灰，但对机械效果较差。
+text	The Mauler is an energy shotgun, the favorite weapon of the Order's Templars. Its torpedo alt-mode destroys anything.	粉碎者是一种能量霰弹枪，教团圣殿骑士的最爱。它的鱼雷模式能摧毁一切。
+text	Mysterious sentient weapon worshipped by the Order. Find all five pieces and it's said you can rule the world - or destroy it.	教团崇拜的神秘武器，拥有自己的意识。据说集齐五块碎片，就能统治世界，或者毁灭它。
+title	Select the previous weapon you currently own.	切换到你拥有的上一把武器
+title	Select the next weapon you currently own.	切换到你拥有的下一把武器
+title	Abandon the setup of this multiplayer game, and live to die another day.	放弃这局多人游戏，改天再来送死。
+text	View a list of public lobbies you can join. Only lobbies created by your friends will show up in this list.	查看可以加入的公开大厅，列表中只显示好友创建的大厅。
+text	More blood, more gibs, more awesome. For those who like it "brutal"...	更多鲜血，更多碎块，更带劲。献给喜欢“残暴”的玩家……
+title	Select this option to configure your mouse button bindings.	设置鼠标按键的绑定
+title	Toggles mouse acceleration.	开启或关闭鼠标加速
+text	When the speed of mouse movement exceeds the threshold, it will be multiplied by this value. Adds more speed for fast movements.	鼠标移动速度超过阈值时，会乘以此数值，使快速移动更快。
+text	Basic scale factor for horizontal mouse motion.A higher value means faster motion for less mouse movement.	鼠标水平移动的基本倍率，数值越大，移动越快。
+text	Basic scale factor for vertical mouse motion.A higher value means faster motion for less mouse movement.	鼠标垂直移动的基本倍率，数值越大，移动越快。
+text	Determines when mouse acceleration kicks in. A lower value means higher speed, but less accuracy.	决定鼠标加速何时生效。数值越低，速度越快，但精度越低。
+text	Overall scale multiplier for mouse motion. A higher value means faster motion for less mouse movement.	鼠标移动的总倍率，数值越大，移动越快。
+title	Toggles smooth mouse movement.	开启或关闭鼠标平滑
+title	Toggles inverted mouselook.	开启或关闭鼠标视角反转
+text	Since you own this lobby, you can determine the starting level, skill, game mode, and other options here.	你是大厅的房主，可以在这里设置起始关卡、难度、游戏模式和其他选项。
+title	Volume of music.	音乐的音量
+text	Create a new public game lobby. Any of your friends will be able to join this lobby if they feel like a good fragging.	创建公开大厅，任何想痛快厮杀一场的好友都可以加入。
+text	Create a new private game lobby. You'll need to invite some of your friends into it in order to play a game.	创建私人大厅，需要邀请好友加入才能开始游戏。
+text	Monsters will not be spawned on the map, allowing for maximum concentration on the deathmatch.	地图上不会出现敌人，让你全力投入死斗。
+text	If enabled, you can look up and down freely using the mouse. Using the high quality renderer allows a wider range.	启用后，可以用鼠标自由地上下看。使用高画质渲染器时，范围更大。
+text	The locations of respawning items will be randomized if AltDeath mode is selected.	选择变体死斗时，物品会在随机位置重生。
+text	For this game only, robots and mechanical enemies will respawn after 16 seconds. Be quick, or die in shame and dishonor!	仅对本局有效，机器人和机械敌人会在 16 秒后重生。动作要快，不然就带着耻辱去死吧！
+text	Select a supported display resolution. You must restart for this setting to take effect.	选择显示器支持的分辨率，重启游戏后生效。
+text	Mark yourself as ready or not ready, so your friends will know if the game is good to go.	标记自己是否准备好，让好友知道能否开始游戏。
+text	Set the team you want to be on if this is a Capture the Chalice match. Auto allows the game to assign players to teams itself.	选择夺取圣杯比赛中的队伍。设为自动时，由游戏分配队伍。
+title	Volume of digital sound effects, excluding voice acting.	数字音效的音量，不包括语音。
+text	Full subcaption text will be displayed when talking to characters with voice acting.	与有配音的角色交谈时，显示完整的对话文字。
+text	Select high quality Roland Sound Canvas or emulated OPL music.	选择高品质 Roland Sound Canvas 音乐或模拟 OPL 音乐
+text	Select high quality Roland Sound Canvas or emulated OPL music. You must restart for this setting to take effect.	选择高品质 Roland Sound Canvas 音乐或模拟 OPL 音乐，重启游戏后生效。
+title	Exit setup and let the mayhem begin!	退出设置，大战开始！
+text	Start on the selected map. If a map between 36 and 38 is selected, a Capture the Chalice match will automatically begin.	从选定的地图开始。若选择 36 到 38 号地图，将自动进行夺取圣杯比赛。
+text	Select the skill level. Players take half damage in Training, and get double ammo in Training and Bloodbath.	选择难度。“训练”难度下伤害减半，“训练”和“血战”难度下弹药加倍。
+text	Set a number of minutes after which play will automatically proceed to the next map in numeric order. If zero, there is no limit.	设置多少分钟后自动按编号进入下一张地图，设为 0 则不限时。
+text	Volume of character voices. Note that the volume of other sounds will be dynamically reduced during dialogue, to keep it audible.	角色语音的音量。对话时会自动降低其他声音，以便听清语音。
+text	If using the high quality renderer, your view will kick back in response to heavy arms fire.	使用高画质渲染器时，发射重武器会使视角后仰。
+text	Select whether or not to hide the window border. You must restart for this setting to take effect.	选择是否隐藏窗口边框，重启游戏后生效。
+title	Judge Wolenick	沃伦尼克法官
+title	Rowan	罗恩
+title	Keymaster	钥匙管理员
+title	False Programmer	假编程者
+title	Warden Montag	蒙塔格典狱长
+dialogue	Come back again and I'll have you killed, okay?	再敢回来，我就叫人宰了你，明白吗？
+dialogue	Don't ya know the meaning of the words, "Get lost?"	“滚开”这两个字，你听不懂吗？
+dialogue	You're wasting time and lives. Move!	你在浪费时间，还有人命！快走！
+dialogue	Move along, or taste metal.	走开，不然就尝尝子弹。
+dialogue	If it's busy work you want, go stare at that screen for a while. It'll bore you to tears.	你要是想找点事打发时间，就去盯着那块屏幕看，保准无聊到掉眼泪。
+dialogue	If you don't get outta my face, maybe I call the guards, huh?	你再不从我眼前消失，我就叫守卫了，怎么样？
+dialogue	You give me nothing, you get nothing!	你什么都不给我，就什么都别想得到！
+dialogue	Oh, okay. Sure, go ahead. Have a nice day.	哦，好的。请进吧。祝你愉快。
+dialogue	Get out of here, unless you want to end up Mr. Dead.	快出去，除非你也想当“死人先生”。
+dialogue	Get lost kid, ya bother me.	滚开，小子，别烦我。
+dialogue	Move along, or join your friends.	走开，不然就去陪你的朋友。
+dialogue	My bad mood just got worse. Be gone!	我的坏心情更糟了。滚！
+dialogue	Okay, but remember, I'm the Keymaster!	好吧，不过记住，我可是钥匙管理员！
+dialogue	I told you all I know. You're wasting your time.	我知道的都告诉你了，你在浪费时间。
+dialogue	You might want to reconsider, seeing that you're surrounded by heavily armed, angry rebels.	你最好再考虑一下，毕竟你周围全是荷枪实弹、怒火中烧的叛军。
+dialogue	Release me! Leave an old man alone.	放开我！别来烦我这个老头子。
+dialogue	Are you deaf? I just told you how busy I am. Get back to work!	你聋了吗？我刚说过我有多忙。回去干活！
+dialogue	Shackles, or chains? I want you to hang around!	脚镣还是锁链？我要你留下来“挂”一会儿！
+dialogue	Look, if you stay here, you'll be as dead as I am.	听着，你要是留在这儿，就会跟我一样没命。
+dialogue	A peasant's death rattle is a lovely sound, don't you think?	贱民临死前的喘息真是动听，你不觉得吗？
+dialogue	Nuts! If I'm going down then so are you. GUARDS!	混蛋！我要是完了，你也别想跑。守卫！
+dialogue	Give you a hint. When I stop talking to you, you leave.	给你个提示：我不跟你说话了，你就该走了。
+dialogue	Whatever choice you make, your kind shall perish under the will of the One God.	无论你怎么选，你的同类都将在唯一真神的意志下灭亡。
+dialogue	Get going! If you hang around here, we're both dead.	快走吧！你要是还在这儿晃，咱俩都得死。
+dialogue	Fight for the Front and Freedom. Move out!	为了阵线，为了自由，战斗吧。出发！
+dialogue	I've wasted enough time with you, all pumped up and nowhere to go. Story of my life.	我在你身上浪费的时间够多了。满腔干劲，却无处可使。我这辈子就是这样。
+dialogue	Walk away, boy. Just walk away.	走开，小子。走开就是了。
+dialogue	You are an unpleasant distraction.	你真是个让人不快的干扰。
+dialogue	You'll never find anything if you hang around here.	在这儿晃来晃去，你什么也找不到。
+dialogue	The river of time moves forever onward, while you stand still.	时间之河奔流不息，而你却驻足不前。
+title	HELP:TITLE	帮助
+text	HELP:FOOTER	键盘　　鼠标　　手柄
+text	HELP:MOVEMENT:*	移动
+text	HELP:INVENTORY:*	物品栏
+text	HELP:WEAPONS:*	武器
+text	HELP:MAP:*	地图
+text	HELP:FUNCTIONS:*	功能
+text	HELP:MENUS:*	菜单
+label	STATUS:WEAPONS	武器
+label	STATUS:AMMO	弹药
+label	STATUS:BULLETS	子弹
+label	STATUS:BOLTS	弩箭
+label	STATUS:POISON	毒箭
+label	STATUS:ELECTRIC	电击箭
+label	STATUS:GRENADES	榴弹
+label	STATUS:EXPLOSIVE	高爆榴弹
+label	STATUS:PHOSPHOR	白磷榴弹
+label	STATUS:MISSILES	微型飞弹
+label	STATUS:CELLS	能量
+label	STATUS:STATS	属性
+label	STATUS:ACCURACY	精准
+label	STATUS:STAMINA	耐力
+label	STATUS:KEYS	钥匙
+label	STATUS:COM	通讯
+text	HELP:MOVEMENT:MOVE FORWARD	前进
+text	HELP:MOVEMENT:MOVE BACKWARD	后退
+text	HELP:MOVEMENT:STRAFE LEFT	左平移
+text	HELP:MOVEMENT:STRAFE RIGHT	右平移
+text	HELP:MOVEMENT:TURN LEFT	左转
+text	HELP:MOVEMENT:TURN RIGHT	右转
+text	HELP:MOVEMENT:ATTACK	攻击
+text	HELP:MOVEMENT:USE/ACTIVATE	使用/启动
+text	HELP:MOVEMENT:RUN	奔跑
+text	HELP:MOVEMENT:JUMP	跳跃
+text	HELP:MOVEMENT:LOOK UP	向上看
+text	HELP:MOVEMENT:LOOK DOWN	向下看
+text	HELP:INVENTORY:SCROLL LEFT	向左滚动
+text	HELP:INVENTORY:SCROLL RIGHT	向右滚动
+text	HELP:INVENTORY:SCROLL TO HOME	滚动到开头
+text	HELP:INVENTORY:SCROLL TO END	滚动到末尾
+text	HELP:INVENTORY:USE CURRENT ITEM	使用当前物品
+text	HELP:INVENTORY:DROP CURRENT ITEM	丢弃当前物品
+text	HELP:INVENTORY:QUERY CURRENT ITEM	查看当前物品
+text	HELP:INVENTORY:USE HEALTH ITEM	使用治疗物品
+text	HELP:INVENTORY:VIEW STATUS	查看状态
+text	HELP:INVENTORY:VIEW MISSION	查看任务
+text	HELP:INVENTORY:VIEW KEYS	查看钥匙
+text	HELP:WEAPONS:PUNCH DAGGER	拳刃
+text	HELP:WEAPONS:CROSSBOW	弩
+text	HELP:WEAPONS:ASSAULT RIFLE	突击枪
+text	HELP:WEAPONS:MINI-MISSILE LAUNCHER	微型飞弹发射器
+text	HELP:WEAPONS:GRENADE LAUNCHER	榴弹发射器
+text	HELP:WEAPONS:FLAMETHROWER	喷火器
+text	HELP:WEAPONS:MAULER	粉碎者
+text	HELP:WEAPONS:SIGIL OF THE ONE GOD	唯一真神的圣印
+text	HELP:WEAPONS:NEXT WEAPON	下一把武器
+text	HELP:WEAPONS:PREVIOUS WEAPON	上一把武器
+text	HELP:MAP:TOGGLE MAP VIEW	开关地图
+text	HELP:MAP:SCROLL NORTH	向北滚动
+text	HELP:MAP:SCROLL SOUTH	向南滚动
+text	HELP:MAP:SCROLL EAST	向东滚动
+text	HELP:MAP:SCROLL WEST	向西滚动
+text	HELP:MAP:ZOOM IN	放大
+text	HELP:MAP:ZOOM OUT	缩小
+text	HELP:MAP:MAX ZOOM	最大范围
+text	HELP:MAP:FOLLOW MODE	跟随模式
+text	HELP:MAP:MARK SPOT	标记地点
+text	HELP:MAP:CLEAR LAST MARK	清除上一个标记
+text	HELP:FUNCTIONS:HELP	帮助
+text	HELP:FUNCTIONS:SAVE GAME	保存游戏
+text	HELP:FUNCTIONS:LOAD GAME	读取游戏
+text	HELP:FUNCTIONS:SOUND VOLUME	音量
+text	HELP:FUNCTIONS:TOGGLE AUTO HEALTH	切换自动用药
+text	HELP:FUNCTIONS:QUICK SAVE	快速保存
+text	HELP:FUNCTIONS:END GAME	结束游戏
+text	HELP:FUNCTIONS:TOGGLE SUBTITLES	切换字幕
+text	HELP:FUNCTIONS:QUICK LOAD	快速读取
+text	HELP:FUNCTIONS:QUIT	退出
+text	HELP:FUNCTIONS:ADJUST GAMMA	调整伽马
+text	HELP:MENUS:TOGGLE MENUS	开关菜单
+text	HELP:MENUS:PREVIOUS ITEM	上一项
+text	HELP:MENUS:NEXT ITEM	下一项
+text	HELP:MENUS:DECREASE VALUE	减小数值
+text	HELP:MENUS:INCREASE VALUE	增大数值
+text	HELP:MENUS:GO BACK	返回
+text	HELP:MENUS:ACTIVATE	启用选项
+text	HELP:MENUS:ANSWER YES	回答“是”
+text	HELP:MENUS:ANSWER NO	回答“否”
+text	HELP:MENUS:SCREEN SIZE UP	增大画面
+text	HELP:MENUS:SCREEN SIZE DOWN	缩小画面
+text	HELP:MENUS:SCREENSHOT	截图

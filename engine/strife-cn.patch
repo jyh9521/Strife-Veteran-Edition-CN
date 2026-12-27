@@ -1,0 +1,1375 @@
+--- a/src/i_glscale.c
++++ b/src/i_glscale.c
+@@ -71,6 +71,7 @@
+ #include "rb_main.h"
+ #include "rb_texture.h"
+ #include "rb_fbo.h"
++#include "rb_patch.h"
+ 
+ // Maximum scale factor for the intermediate scaled texture. A value
+ // of 4 is pretty much perfect; you can try larger values but it's
+@@ -399,6 +400,9 @@
+ 
+         RB_UnbindTexture();
+     }
++
++    // [CN]
++    RB_DrawTextLayerSoft(w, h);
+ }
+ 
+ boolean I_GL_InitScale(int w, int h)
+--- a/src/i_video.c
++++ b/src/i_video.c
+@@ -43,6 +43,7 @@
+ #include "i_swap.h"
+ #include "i_timer.h"
+ #include "i_video.h"
++#include "cn_text.h"
+ #include "i_scale.h"
+ #include "m_argv.h"
+ #include "m_config.h"
+@@ -1161,6 +1162,55 @@
+                SCREENWIDTH, SCREENHEIGHT);
+ }
+ 
++// [CN] 不用 OpenGL 时，把中文文字层作为一张半透明纹理叠上去
++
++static void DrawTextLayerSDL(void)
++{
++    static SDL_Renderer *owner;
++    static SDL_Texture *layer;
++    unsigned int *pixels;
++    SDL_Rect rect, dest;
++    int y1, y2, w, h;
++
++    if ((pixels = CN_LayerPixels(&y1, &y2)) == NULL)
++        return;
++
++    if (owner != renderer)
++    {
++        // 旧纹理随旧的渲染器一起释放
++        owner = renderer;
++        layer = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ABGR8888,
++                                  SDL_TEXTUREACCESS_STREAMING,
++                                  CN_LAYER_W, CN_LAYER_H);
++        if (layer != NULL)
++        {
++            SDL_SetTextureBlendMode(layer, SDL_ComposeCustomBlendMode(
++                SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_BLENDOPERATION_ADD,
++                SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_BLENDOPERATION_ADD));
++        }
++    }
++
++    if (layer != NULL)
++    {
++        rect.x = 0;
++        rect.y = y1;
++        rect.w = CN_LAYER_W;
++        rect.h = y2 - y1;
++        SDL_UpdateTexture(layer, &rect, pixels + y1 * CN_LAYER_W, CN_LAYER_W * 4);
++
++        SDL_RenderGetLogicalSize(renderer, &w, &h);
++        if (w <= 0 || h <= 0)
++            SDL_GetRendererOutputSize(renderer, &w, &h);
++        dest.x = 0;
++        dest.w = w;
++        dest.y = h * y1 / CN_LAYER_H;
++        dest.h = h * y2 / CN_LAYER_H - dest.y;
++        SDL_RenderCopy(renderer, layer, &rect, &dest);
++    }
++
++    CN_LayerClear();
++}
++
+ // [SVE] svillarreal - from gl scale branch
+ // Ending of I_FinishUpdate() when in software scaling mode.
+ 
+@@ -1216,6 +1266,8 @@
+     SDL_SetRenderTarget(renderer, NULL);
+     SDL_RenderCopy(renderer, texture_upscaled, NULL, NULL);
+ 
++    DrawTextLayerSDL(); // [CN]
++
+     // Draw!
+ 
+     SDL_RenderPresent(renderer);
+@@ -1235,7 +1287,10 @@
+         return;
+ 
+     if (noblit)
++    {
++        CN_LayerClear(); // [CN]
+         return;
++    }
+ 
+     if (need_resize && SDL_GetTicks() > last_resize_time + 500)
+     {
+@@ -1250,7 +1305,10 @@
+ 
+     wflags = windowscreen ? SDL_GetWindowFlags(windowscreen) : 0;
+     if (!(wflags & SDL_WINDOW_SHOWN) || (wflags & SDL_WINDOW_MINIMIZED))
++    {
++        CN_LayerClear(); // [CN]
+         return;
++    }
+ 
+     // draws little dots on the bottom of the screen
+ 
+@@ -1393,7 +1451,7 @@
+     char *buf = "Strife: Veteran Edition";
+ 
+     buf = M_StringJoin(window_title, " - ", PACKAGE_STRING, NULL);
+-    SDL_SetWindowTitle(windowscreen, buf);
++    SDL_SetWindowTitle(windowscreen, CN_Has(CN_T("STRIFE: Veteran Edition")) ? CN_T("STRIFE: Veteran Edition") : buf);
+     free(buf);
+ }
+ 
+--- a/src/opengl/rb_patch.c
++++ b/src/opengl/rb_patch.c
+@@ -28,6 +28,7 @@
+ #include "w_wad.h"
+ #include "z_zone.h"
+ #include "deh_str.h"
++#include "cn_text.h"
+ 
+ // haleyjd 20141111: patch palette
+ static unsigned int rbPalette[256];
+@@ -37,6 +38,9 @@
+ static rbTexture_t patchTexture;
+ static byte *patchBuffer;
+ 
++// [CN] 高分辨率文字层
++static rbTexture_t textTexture;
++
+ //
+ // RB_SetPatchBufferPalette
+ //
+@@ -85,6 +89,7 @@
+ void RB_PatchBufferShutdown(void)
+ {
+     RB_DeleteTexture(&patchTexture);
++    RB_DeleteTexture(&textTexture);
+ }
+ 
+ //
+@@ -100,6 +105,8 @@
+     byte *colData, ctd;
+     column_t *column;
+     
++    CN_CoverPatch(x, y, patch);
++
+     col = 0;
+     desttop = (unsigned int*)&patchBuffer[((patchTexture.width * y) + x) * 4];
+     
+@@ -138,6 +145,8 @@
+     int h;
+     byte *dp;
+     
++    CN_CoverBlock(x, y, width, height);
++
+     desttop = (unsigned int*)&patchBuffer[((patchTexture.width * y) + x) * 4];
+     dp = data;
+     
+@@ -152,6 +161,93 @@
+ }
+ 
+ //
++// RB_DrawTextLayer
++//
++// [CN] 把文字层叠在图块缓冲之上。v 的坐标由调用者给出
++//
++
++static void RB_DrawTextLayer(vtx_t *v)
++{
++    unsigned int *pixels;
++    int y1, y2;
++
++    if(!(pixels = CN_LayerPixels(&y1, &y2)))
++        return;
++
++    if(textTexture.texid == 0)
++    {
++        byte *blank;
++
++        textTexture.colorMode  = TCR_RGBA;
++        textTexture.origwidth  = CN_LAYER_W;
++        textTexture.origheight = CN_LAYER_H;
++        textTexture.width      = RB_RoundPowerOfTwo(CN_LAYER_W);
++        textTexture.height     = RB_RoundPowerOfTwo(CN_LAYER_H);
++
++        blank = calloc(textTexture.width * textTexture.height, 4);
++        RB_UploadTexture(&textTexture, blank, TC_CLAMP, TF_LINEAR);
++        free(blank);
++
++        // 新纹理不能沿用旧的绑定记录
++        RB_UnbindTexture();
++    }
++
++    // 上下各多传一行空白，线性过滤才不会采到上一帧的内容
++    {
++        int u1 = y1 > 0 ? y1 - 1 : 0;
++        int u2 = y2 < CN_LAYER_H ? y2 + 1 : CN_LAYER_H;
++
++        RB_BindTexture(&textTexture);
++        dglTexSubImage2D(GL_TEXTURE_2D, 0, 0, u1, CN_LAYER_W, u2 - u1,
++                         GL_RGBA, GL_UNSIGNED_BYTE, pixels + u1 * CN_LAYER_W);
++    }
++
++    // 只画有内容的行，纹理其余部分可能是上一帧的残留
++    {
++        float top = v[0].y, height = v[2].y - v[0].y;
++
++        v[0].y  = v[1].y  = top + height * y1 / CN_LAYER_H;
++        v[2].y  = v[3].y  = top + height * y2 / CN_LAYER_H;
++        v[0].tu = v[2].tu = 0;
++        v[1].tu = v[3].tu = (float)CN_LAYER_W / textTexture.width;
++        v[0].tv = v[1].tv = (float)y1 / textTexture.height;
++        v[2].tv = v[3].tv = (float)y2 / textTexture.height;
++    }
++
++    RB_SetVertexColor(v, 0xff, 0xff, 0xff, 0xff, 4);
++    RB_SetState(GLSTATE_CULL, false);
++    RB_SetState(GLSTATE_DEPTHTEST, false);
++    RB_SetState(GLSTATE_ALPHATEST, false);
++    RB_SetState(GLSTATE_BLEND, true);
++    RB_SetBlend(GLSRC_ONE, GLDST_ONE_MINUS_SRC_ALPHA);
++    RB_DrawVtxQuadImmediate(v);
++    RB_SetState(GLSTATE_ALPHATEST, true);
++
++    CN_LayerClear();
++}
++
++//
++// RB_DrawTextLayerSoft
++//
++// [CN] 软件渲染、OpenGL 缩放时使用。w、h 是画面占窗口的比例
++//
++
++void RB_DrawTextLayerSoft(float w, float h)
++{
++    vtx_t v[4];
++
++    memset(v, 0, sizeof(v));
++    v[0].x = v[2].x = -w;
++    v[1].x = v[3].x = w;
++    v[0].y = v[1].y = h;
++    v[2].y = v[3].y = -h;
++
++    RB_UnbindTexture();
++    RB_DrawTextLayer(v);
++    RB_UnbindTexture();
++}
++
++//
+ // RB_DrawPatchBuffer
+ //
+ 
+@@ -199,4 +295,7 @@
+     RB_ResetElements();
+     
+     memset(patchBuffer, 0, (patchTexture.width * patchTexture.height) * 4);
++
++    RB_SetQuadAspectDimentions(v, 0, 0, SCREENWIDTH, SCREENHEIGHT);
++    RB_DrawTextLayer(v);
+ }
+--- a/src/opengl/rb_patch.h
++++ b/src/opengl/rb_patch.h
+@@ -24,5 +24,6 @@
+ void RB_BlitPatch(int x, int y, patch_t *patch, byte alpha);
+ void RB_BlitBlock(int x, int y, int width, int height, byte *data, byte alpha);
+ void RB_DrawPatchBuffer(void);
++void RB_DrawTextLayerSoft(float w, float h);
+ 
+ #endif
+--- a/src/strife/am_map.c
++++ b/src/strife/am_map.c
+@@ -46,6 +46,7 @@
+ #include "dstrings.h"
+ 
+ #include "am_map.h"
++#include "cn_text.h"
+ 
+ // haleyjd
+ #include "p_locations.h"
+@@ -629,7 +630,7 @@
+ {
+     int rc;
+     static int bigstate=0;
+-    static char buffer[20];
++    static char buffer[64]; // [CN] 原为 20
+     int key;
+ 
+     rc = false;
+@@ -753,7 +754,7 @@
+             if(markpointnum == AM_NUMMARKPOINTS) // [STRIFE]: add'l marks replace mark 9
+                 --markpointnum;
+             M_snprintf(buffer, sizeof(buffer),
+-                       "%s %d", DEH_String(AMSTR_MARKEDSPOT), markpointnum + 1); // [STRIFE]: +1
++                       "%s %d", CN_T(DEH_String(AMSTR_MARKEDSPOT)), markpointnum + 1); // [STRIFE]: +1
+             plr->message = buffer;
+             AM_addMark();
+         }
+--- a/src/strife/d_main.c
++++ b/src/strife/d_main.c
+@@ -80,6 +80,7 @@
+ #include "r_local.h"
+ 
+ #include "d_main.h"
++#include "cn_text.h"
+ 
+ // [SVE] svillarreal
+ #include "rb_config.h"
+@@ -400,10 +401,16 @@
+             y = 4;
+         else
+             y = viewwindowy+4;
++        // [CN]
++        if (CN_Has(CN_T("M_PAUSE")))
++            CN_DrawCentered(viewwindowx + scaledviewwidth / 2, y, CN_T("M_PAUSE"), CN_BIG, 0);
++        else
+         V_DrawPatchDirect(viewwindowx + (scaledviewwidth - 68) / 2, y,
+                           W_CacheLumpName (DEH_String("M_PAUSE"), PU_CACHE));
+     }
+ 
++    CN_DrawSubtitle(); // [CN]
++
+ 
+     // menus go directly to the screen
+     M_Drawer ();          // menu is drawn even on top of everything
+@@ -746,6 +753,28 @@
+         formatted = true;
+     }
+ 
++    // [CN] 按字而不是按字节逐个显示；译文字数少，所以放慢到同样的总时长
++    if(CN_Has(CN_T(storytext)))
++    {
++        char        buffer[1024];
++        const char *source = CN_T(storytext);
++        size_t      total = strlen(source), shown;
++
++        V_WriteBigText("The Story So Far...", 10, 6);
++
++        shown = storycount <= 10 ? 0 : (size_t)(storycount - 10) * total / (TEXTSPEED * strlen(storytext));
++        if(shown > total)
++            shown = total;
++        if(shown > sizeof(buffer) - 1)
++            shown = sizeof(buffer) - 1;
++        while(shown > 0 && shown < total && (source[shown] & 0xC0) == 0x80)
++            shown--;
++        memcpy(buffer, source, shown);
++        buffer[shown] = '\0';
++        CN_Draw(10, 32, buffer, CN_WHITE, SCREENWIDTH - 20);
++        return;
++    }
++
+     QStrInitCreate(&text);
+ 
+     // title
+@@ -1645,6 +1674,9 @@
+     char file[256];
+     char demolumpname[9];
+     int setcheating = CHEAT_NONE; // haleyjd [SVE] 20140914
++
++    CN_Init(); // [CN]
++
+ #ifndef SVE_PLAT_SWITCH
+     I_AtExit(D_Endoom, false);
+ #endif
+--- a/src/strife/f_finale.c
++++ b/src/strife/f_finale.c
+@@ -559,6 +559,7 @@
+ // haleyjd 09/13/10: Not present in Strife: Cast drawing functions
+ 
+ #include "hu_stuff.h"
++#include "cn_text.h"
+ extern	patch_t *hu_font[HU_FONTSIZE];
+ 
+ /*
+@@ -958,6 +959,14 @@
+     int		w;
+     int		width;
+ 
++    // [CN]
++    text = CN_T(text);
++    if(CN_Has(text))
++    {
++        CN_DrawCentered(160, 180, text, CN_WHITE, 0);
++        return;
++    }
++
+     // find width
+     ch = text;
+     width = 0;
+--- a/src/strife/fe_gamepad.c
++++ b/src/strife/fe_gamepad.c
+@@ -38,6 +38,7 @@
+ #include "fe_graphics.h"
+ #include "fe_menuengine.h"
+ #include "fe_gamepad.h"
++#include "cn_text.h"
+ 
+ static void FE_updateGamepadMenu(void);
+ 
+@@ -51,9 +52,9 @@
+     char buf[256];
+     const char *devName = I_QueryActiveJoystickName();
+     if(!devName)
+-        devName = "None";
++        devName = CN_T("None");
+ 
+-    M_snprintf(buf, sizeof(buf), "Current Device: %s", devName);
++    M_snprintf(buf, sizeof(buf), CN_T("Current Device: %s"), devName);
+     M_DialogDimMsg(8, 180, buf, true);
+     HUlib_drawYellowText(8, 180, buf, true);
+ }
+--- a/src/strife/g_game.c
++++ b/src/strife/g_game.c
+@@ -69,6 +69,7 @@
+ #include "p_dialog.h"   // villsa [STRIFE]
+ 
+ #include "g_game.h"
++#include "cn_text.h"
+ 
+ // [SVE] svillarreal
+ #include "i_joystick.h"
+@@ -1291,7 +1292,7 @@
+                 // [SVE]: display pretty player name
+                 char *prettyName = HUlib_makePrettyPlayerName(i);
+                 M_snprintf(turbomessage, sizeof(turbomessage),
+-                           "%s is turbo!", prettyName);
++                           CN_T("%s is turbo!"), prettyName);
+ 
+                 players[consoleplayer].message = turbomessage;
+                 turbodetected[i] = false;
+@@ -2597,7 +2598,7 @@
+     // [STRIFE]: custom message logic
+     if(!strcmp(path, savepath))
+     {
+-        M_snprintf(savename, sizeof(savename), "%s saved.", character_name);
++        M_snprintf(savename, sizeof(savename), CN_T("%s saved."), character_name);
+         players[consoleplayer].message = savename;
+     }
+ 
+--- a/src/strife/hu_lib.c
++++ b/src/strife/hu_lib.c
+@@ -26,10 +26,13 @@
+ #include "i_swap.h"
+ 
+ #include "hu_lib.h"
++#include "cn_text.h"
+ #include "r_local.h"
+ #include "r_draw.h"
+ #include "hu_stuff.h" // [STRIFE]
+ 
++extern patch_t *hu_font[HU_FONTSIZE]; // [CN]
++
+ #include "z_zone.h"
+ #include "m_qstring.h" // [SVE]
+ #include "doomstat.h"
+@@ -59,6 +62,13 @@
+     const char *rover = text;
+     char c;
+ 
++    text = rover = CN_T(text);
++    if(CN_Has(text))
++    {
++        CN_Draw(x, y, text, shadowed ? CN_YELLOWDARK : CN_YELLOW, SCREENWIDTH - 20 - x);
++        return;
++    }
++
+     while((c = *rover++))
+     {
+         if(c == '\n')
+@@ -118,6 +128,10 @@
+     const char *rover = text;
+     char c;
+ 
++    text = rover = CN_T(text);
++    if(CN_Has(text))
++        return CN_Width(text, CN_YELLOW);
++
+     while((c = *rover++))
+     {
+         if(c == '\n')
+@@ -241,6 +255,13 @@
+     unsigned char       c;
+     int                 start;
+ 
++    // [CN] 聊天输入行不会有中文，不必处理光标和截断
++    if(CN_Has(l->l))
++    {
++        CN_Draw(l->x, l->y, l->l, l->f == hu_font ? CN_WHITE : CN_YELLOWDARK, 0);
++        return;
++    }
++
+     // draw the new stuff
+     x = l->x;
+     start = 0;
+@@ -359,6 +380,7 @@
+   boolean*      on )
+ {
+     int i;
++    int step = CN_Enabled() ? CN_LineHeight(CN_WHITE) : SHORT(font[0]->height)+1; // [CN]
+ 
+     s->h = h;
+     s->on = on;
+@@ -367,7 +389,7 @@
+     for (i=0;i<h;i++)
+     {
+         HUlib_initTextLine(&s->l[i],
+-                           x, y - i*(SHORT(font[0]->height)+1),
++                           x, y - i*step,
+                            font, startchar);
+     }
+ }
+--- a/src/strife/hu_lib.h
++++ b/src/strife/hu_lib.h
+@@ -26,7 +26,7 @@
+ #define HU_CHARERASE	KEY_BACKSPACE
+ 
+ #define HU_MAXLINES		4
+-#define HU_MAXLINELENGTH	80
++#define HU_MAXLINELENGTH	240 // [CN] UTF-8 每个汉字三字节，原为 80
+ 
+ //
+ // Typedefs of widgets
+--- a/src/strife/hu_stuff.c
++++ b/src/strife/hu_stuff.c
+@@ -29,6 +29,7 @@
+ #include "i_video.h"
+ 
+ #include "hu_stuff.h"
++#include "cn_text.h"
+ #include "hu_lib.h"
+ #include "m_controls.h"
+ #include "m_menu.h"
+@@ -60,7 +61,7 @@
+ 
+ #define HU_INPUTTOGGLE      't'
+ #define HU_INPUTX           HU_MSGX
+-#define HU_INPUTY           (HU_MSGY + HU_MSGHEIGHT*(SHORT(hu_font[0]->height) +1))
++#define HU_INPUTY           (CN_Enabled() ? 28 : HU_MSGY + HU_MSGHEIGHT*(SHORT(hu_font[0]->height) +1))
+ #define HU_INPUTWIDTH       64
+ #define HU_INPUTHEIGHT      1
+ 
+@@ -265,7 +266,7 @@
+     // [STRIFE] Removed Chex Quest stuff.
+ 
+     // dehacked substitution to get modified level name
+-    s = DEH_String(s);
++    s = (char *)CN_T(DEH_String(s)); // [CN]
+     
+     while (*s)
+         HUlib_addCharToTextLine(&w_title, *(s++));
+@@ -372,6 +373,8 @@
+ 
+ void HU_SetNotification(char *message)
+ {
++    message = (char *)CN_T(message); // [CN]
++
+     S_StartSound(NULL, sfx_yeah);
+     notification_on = true;
+     notification_counter = HU_MSGTIMEOUT/2;
+@@ -393,7 +396,7 @@
+         // 20141203: also not in netgames.
+         if(!netgame && notification_counter <= 0) 
+         {
+-            char *msg = "ACHIEVEMENTS ARE DISABLED";
++            const char *msg = CN_T("ACHIEVEMENTS ARE DISABLED");
+             S_StartSound(NULL, sfx_radio);
+             notification_on = true;
+             notification_counter = HU_MSGTIMEOUT/2;
+@@ -454,6 +457,22 @@
+     char       *bufptr;    // ebx (in second loop)
+     char        buffer[HU_MAXLINELENGTH+2];  // esp+52h
+ 
++    // [CN] 中文按文字层的度量分成两行
++    message = CN_T(message);
++    if(CN_Has(message))
++    {
++        int next;
++        int len = CN_LineBreak(message, CN_WHITE, SCREENWIDTH - 8, &next);
++
++        if(len > HU_MAXLINELENGTH)
++            len = HU_MAXLINELENGTH;
++        memcpy(buffer, message, len);
++        buffer[len] = '\0';
++        HUlib_addMessageToSText(&w_message, prefix, buffer);
++        HUlib_addMessageToSText(&w_message, NULL, message + next);
++        return;
++    }
++
+     // Loop 1: Total up width of prefix.
+     rover1 = prefix;
+     if(rover1)
+@@ -780,7 +799,7 @@
+                 // [SVE]: display pretty player name
+                 char *oldName = HUlib_makePrettyPlayerName(consoleplayer);
+                 DEH_snprintf(lastmessage, sizeof(lastmessage),
+-                             "%s now %.27s", oldName, w_chat.l.l);
++                             CN_T("%s now %.27s"), oldName, w_chat.l.l);
+                 Z_Free(oldName);
+ 
+                 // set name for local client
+@@ -850,7 +869,7 @@
+             {
+                 HU_queueChatChar(i+1);
+                 DEH_snprintf(lastmessage, sizeof(lastmessage),
+-                             "Talking to: %c", '1' + i);
++                             CN_T("Talking to: %c"), '1' + i);
+                 plr->message = lastmessage;
+                 return true;
+             }
+--- a/src/strife/hu_stuff.h
++++ b/src/strife/hu_stuff.h
+@@ -37,7 +37,7 @@
+ #define HU_CHANGENAME   10      // haleyjd [STRIFE] Special command
+ 
+ #define HU_MSGX         0
+-#define HU_MSGY         (SHORT(hu_font[0]->height) + 1) // [STRIFE]: DOOM bug fix
++#define HU_MSGY         (CN_Enabled() ? 14 : SHORT(hu_font[0]->height) + 1) // [STRIFE]: DOOM bug fix
+ #define HU_MSGWIDTH     64      // in characters
+ #define HU_MSGHEIGHT    2       // in lines
+ 
+--- a/src/strife/m_help.c
++++ b/src/strife/m_help.c
+@@ -30,6 +30,7 @@
+ #include "fe_gamepad.h"
+ #include "fe_menuengine.h"
+ #include "fe_mouse.h"
++#include "hu_lib.h"
+ #include "i_swap.h"
+ #include "i_timer.h"
+ #include "i_video.h"
+@@ -42,6 +43,7 @@
+ #include "v_patch.h"
+ #include "v_video.h"
+ #include "w_wad.h"
++#include "cn_text.h"
+ 
+ //=============================================================================
+ //
+@@ -53,7 +55,8 @@
+ #define TEXT_START_Y 49
+ 
+ // vertical step between lines
+-#define TEXT_LINE_STEP 9
++#define TEXT_LINE_STEP (CN_Enabled() ? CNHELP_STEP : 9)
++#define CNHELP_STEP    11 // [CN] 中文字身比原版高
+ 
+ // orange keyboard font
+ #define FONT_FMT_KB    "HFNT%.3d"
+@@ -443,11 +446,74 @@
+ // Drawing Functions
+ //
+ 
++// [CN] 帮助页的英文画在背景图里。中文版改用无字的 HELP0 作背景，标签写在文字层上，
++// 位置与原图一致；每页第一项是分类名。
++static const char *cnlabels[HELP_NUMPAGES][13] =
++{
++    { "HELP:MOVEMENT:*", "HELP:MOVEMENT:MOVE FORWARD", "HELP:MOVEMENT:MOVE BACKWARD",
++      "HELP:MOVEMENT:STRAFE LEFT", "HELP:MOVEMENT:STRAFE RIGHT", "HELP:MOVEMENT:TURN LEFT",
++      "HELP:MOVEMENT:TURN RIGHT", "HELP:MOVEMENT:ATTACK", "HELP:MOVEMENT:USE/ACTIVATE",
++      "HELP:MOVEMENT:RUN", "HELP:MOVEMENT:JUMP", "HELP:MOVEMENT:LOOK UP",
++      "HELP:MOVEMENT:LOOK DOWN" },
++    { "HELP:INVENTORY:*", "HELP:INVENTORY:SCROLL LEFT", "HELP:INVENTORY:SCROLL RIGHT",
++      "HELP:INVENTORY:SCROLL TO HOME", "HELP:INVENTORY:SCROLL TO END", "HELP:INVENTORY:USE CURRENT ITEM",
++      "HELP:INVENTORY:DROP CURRENT ITEM", "HELP:INVENTORY:QUERY CURRENT ITEM", "HELP:INVENTORY:USE HEALTH ITEM",
++      "HELP:INVENTORY:VIEW STATUS", "HELP:INVENTORY:VIEW MISSION", "HELP:INVENTORY:VIEW KEYS" },
++    { "HELP:WEAPONS:*", "HELP:WEAPONS:PUNCH DAGGER", "HELP:WEAPONS:CROSSBOW",
++      "HELP:WEAPONS:ASSAULT RIFLE", "HELP:WEAPONS:MINI-MISSILE LAUNCHER", "HELP:WEAPONS:GRENADE LAUNCHER",
++      "HELP:WEAPONS:FLAMETHROWER", "HELP:WEAPONS:MAULER", "HELP:WEAPONS:SIGIL OF THE ONE GOD",
++      "HELP:WEAPONS:NEXT WEAPON", "HELP:WEAPONS:PREVIOUS WEAPON" },
++    { "HELP:MAP:*", "HELP:MAP:TOGGLE MAP VIEW", "HELP:MAP:SCROLL NORTH",
++      "HELP:MAP:SCROLL SOUTH", "HELP:MAP:SCROLL EAST", "HELP:MAP:SCROLL WEST",
++      "HELP:MAP:ZOOM IN", "HELP:MAP:ZOOM OUT", "HELP:MAP:MAX ZOOM",
++      "HELP:MAP:FOLLOW MODE", "HELP:MAP:MARK SPOT", "HELP:MAP:CLEAR LAST MARK" },
++    { "HELP:FUNCTIONS:*", "HELP:FUNCTIONS:HELP", "HELP:FUNCTIONS:SAVE GAME",
++      "HELP:FUNCTIONS:LOAD GAME", "HELP:FUNCTIONS:SOUND VOLUME", "HELP:FUNCTIONS:TOGGLE AUTO HEALTH",
++      "HELP:FUNCTIONS:QUICK SAVE", "HELP:FUNCTIONS:END GAME", "HELP:FUNCTIONS:TOGGLE SUBTITLES",
++      "HELP:FUNCTIONS:QUICK LOAD", "HELP:FUNCTIONS:QUIT", "HELP:FUNCTIONS:ADJUST GAMMA" },
++    { "HELP:MENUS:*", "HELP:MENUS:TOGGLE MENUS", "HELP:MENUS:PREVIOUS ITEM",
++      "HELP:MENUS:NEXT ITEM", "HELP:MENUS:DECREASE VALUE", "HELP:MENUS:INCREASE VALUE",
++      "HELP:MENUS:GO BACK", "HELP:MENUS:ACTIVATE", "HELP:MENUS:ANSWER YES",
++      "HELP:MENUS:ANSWER NO", "HELP:MENUS:SCREEN SIZE UP", "HELP:MENUS:SCREEN SIZE DOWN",
++      "HELP:MENUS:SCREENSHOT" }
++};
++
++static boolean M_HelpDrawChinese(void)
++{
++    size_t i;
++    char   pagenum[8];
++
++    if(!CN_Has(CN_T(cnlabels[helppage][0])))
++        return false;
++
++    // 宽屏时背景已经由 M_HelpDrawerGL 画好
++    if(!helpWideScreenActive)
++    {
++        patch_t *patch = W_CacheLumpName("HELP0", PU_CACHE);
++        V_DrawPatch((SCREENWIDTH - SHORT(patch->width)) / 2, 0, patch);
++    }
++
++    CN_Draw(14, 10, CN_T("HELP:TITLE"), CN_BIG, 0);
++    M_snprintf(pagenum, sizeof(pagenum), "%d/%d", helppage + 1, HELP_NUMPAGES);
++    HUlib_drawYellowText(SCREENWIDTH - 12 - HUlib_yellowTextWidth(pagenum), 13, pagenum, true);
++    V_DrawFilledBox(12, 29, SCREENWIDTH - 24, 1, 80);
++
++    CN_Draw(14, 38, CN_T(cnlabels[helppage][0]), CN_YELLOWDARK, 0);
++    for(i = 0; i < helpPages[helppage]->numhelpvars; i++)
++        CN_Draw(26, TEXT_START_Y + (int)i * CNHELP_STEP, CN_T(cnlabels[helppage][i + 1]), CN_WHITE, 0);
++    CN_Draw(14, 187, CN_T("HELP:FOOTER"), CN_YELLOWDARK, 0);
++
++    return true;
++}
++
+ //
+ // Draw low-resolution background
+ //
+ static void M_HelpDrawLowBG(void)
+ {
++    if(M_HelpDrawChinese())
++        return;
++
+     V_DrawPatch(0, 0, W_CacheLumpName(bglow[helppage], PU_CACHE));
+ }
+ 
+--- a/src/strife/m_menu.c
++++ b/src/strife/m_menu.c
+@@ -60,6 +60,7 @@
+ #include "sounds.h"
+ 
+ #include "m_menu.h"
++#include "cn_text.h"
+ #include "p_dialog.h"
+ 
+ // [SVE]
+@@ -666,14 +667,29 @@
+ }
+ 
+ //
++// M_DrawTitlePatch
++//
++// [CN] 菜单标题图块有译文时，改为以图块中线为准居中写字
++//
++static void M_DrawTitlePatch(int x, int y, const char *lumpname)
++{
++    patch_t    *patch = W_CacheLumpName((char *)DEH_String(lumpname), PU_CACHE);
++    const char *text  = CN_T(lumpname);
++
++    if(CN_Has(text))
++        CN_DrawCentered(x - SHORT(patch->leftoffset) + SHORT(patch->width) / 2, y, text, CN_BIG, 0);
++    else
++        V_DrawPatchDirect(x, y, patch);
++}
++
++//
+ // M_LoadGame & Cie.
+ //
+ void M_DrawLoad(void)
+ {
+     int             i;
+ 
+-    V_DrawPatchDirect(72, 28, 
+-                      W_CacheLumpName(DEH_String("M_LOADG"), PU_CACHE));
++    M_DrawTitlePatch(72, 28, "M_LOADG");
+ 
+     for (i = 0;i < load_end; i++)
+     {
+@@ -765,7 +781,7 @@
+ {
+     int             i;
+ 
+-    V_DrawPatchDirect(72, 28, W_CacheLumpName(DEH_String("M_SAVEG"), PU_CACHE));
++    M_DrawTitlePatch(72, 28, "M_SAVEG");
+     for (i = 0;i < load_end; i++)
+     {
+         // [SVE]
+@@ -891,7 +907,7 @@
+ //
+ //      M_QuickSave
+ //
+-char    tempstring[80];
++char    tempstring[256]; // [CN] 原为 80
+ 
+ void M_QuickSaveResponse(int key)
+ {
+@@ -937,7 +953,7 @@
+         quickSaveSlot = -2;	// means to pick a slot now
+         return;
+     }
+-    DEH_snprintf(tempstring, 80, i_seejoysticks ? QSPROMPTGP : QSPROMPT, savegamestrings[quickSaveSlot]);
++    DEH_snprintf(tempstring, sizeof(tempstring), CN_T(i_seejoysticks ? QSPROMPTGP : QSPROMPT), savegamestrings[quickSaveSlot]);
+     M_StartMessage(tempstring,M_QuickSaveResponse,true);
+ }
+ 
+@@ -973,7 +989,7 @@
+         M_StartMessage(DEH_String(i_seejoysticks ? QSAVESPOTGP : QSAVESPOT),NULL,false);
+         return;
+     }
+-    DEH_snprintf(tempstring, 80, i_seejoysticks ? QLPROMPTGP : QLPROMPT, savegamestrings[quickSaveSlot]);
++    DEH_snprintf(tempstring, sizeof(tempstring), CN_T(i_seejoysticks ? QLPROMPTGP : QLPROMPT), savegamestrings[quickSaveSlot]);
+     M_StartMessage(tempstring,M_QuickLoadResponse,true);
+ }
+ 
+@@ -1027,7 +1043,7 @@
+ //
+ void M_DrawSound(void)
+ {
+-    V_DrawPatchDirect (100, 10, W_CacheLumpName(DEH_String("M_SVOL"), PU_CACHE));
++    M_DrawTitlePatch(100, 10, "M_SVOL");
+ 
+     M_DrawThermo(SoundDef.x,SoundDef.y+LINEHEIGHT*(sfx_vol+1),
+                  16,sfxVolume);
+@@ -1139,8 +1155,8 @@
+ //
+ void M_DrawNewGame(void)
+ {
+-    V_DrawPatchDirect(96, 14, W_CacheLumpName(DEH_String("M_NGAME"), PU_CACHE));
+-    V_DrawPatchDirect(54, 38, W_CacheLumpName(DEH_String("M_SKILL"), PU_CACHE));
++    M_DrawTitlePatch(96, 14, "M_NGAME");
++    M_DrawTitlePatch(54, 38, "M_SKILL");
+  
+ 	FE_NX_DrawToolTips(4);
+  
+@@ -1205,8 +1221,7 @@
+ void M_DrawOptions(void)
+ {
+     // haleyjd 08/27/10: [STRIFE] M_OPTTTL -> M_OPTION
+-    V_DrawPatchDirect(108, 15, 
+-                      W_CacheLumpName(DEH_String("M_OPTION"), PU_CACHE));
++    M_DrawTitlePatch(108, 15, "M_OPTION");
+ 
+     // haleyjd 08/26/10: [STRIFE] Removed messages, sensitivity, detail.
+ 
+@@ -1668,6 +1683,10 @@
+     int             w = 0;
+     int             c;
+ 
++    string = CN_T(string);
++    if (CN_Has(string))
++        return CN_Width(string, CN_WHITE);
++
+     for (i = 0;i < strlen(string);i++)
+     {
+         c = toupper(string[i]) - HU_FONTSTART;
+@@ -1691,6 +1710,10 @@
+     int             h;
+     int             height = SHORT(hu_font[0]->height);
+ 
++    string = CN_T(string);
++    if (CN_Has(string))
++        height = CN_LineHeight(CN_WHITE);
++
+     h = height;
+     for (i = 0;i < strlen(string);i++)
+         if (string[i] == '\n')
+@@ -1721,6 +1744,10 @@
+     int         cx;
+     int         cy;
+ 
++    string = CN_T(string);
++    if(CN_Has(string))
++        return CN_Draw(x, y, string, CN_WHITE, (breakearly ? SCREENWIDTH - 20 : SCREENWIDTH) - x) + 12;
++
+     ch = string;
+     cx = x;
+     cy = y;
+@@ -1808,6 +1835,10 @@
+     if(!bl)
+         return;
+ 
++    // [CN] 有译文的文字在绘制时换行，原文保持不动
++    if(CN_Has(CN_T(str)))
++        return;
++
+     // outer loop - run to end of string
+     do
+     {
+@@ -2650,7 +2681,7 @@
+     static short y;
+     unsigned int i;
+     unsigned int max;
+-    char         string[80];
++    char         string[256];
+     const char  *name;
+     int          start;
+ 
+@@ -2664,6 +2695,12 @@
+     // Horiz. & Vertically center string and print it.
+     if (messageToPrint)
+     {
++        int lineheight = SHORT(hu_font[0]->height);
++
++        messageString = (char *)CN_T(messageString); // [CN]
++        if (CN_Has(messageString))
++            lineheight = CN_LineHeight(CN_WHITE);
++
+         start = 0;
+         y = 100 - M_StringHeight(messageString) / 2;
+         while (messageString[start] != '\0')
+@@ -2694,7 +2731,7 @@
+ 
+             x = 160 - M_StringWidth(string) / 2;
+             M_WriteText(x, y, string);
+-            y += SHORT(hu_font[0]->height);
++            y += lineheight;
+         }
+ 
+         if (messageHelp)
+@@ -2740,8 +2777,17 @@
+         if(*name)
+         {
+             int lumpnum = W_CheckNumForName(name);
++            const char *text = CN_T(name); // [CN] 按图块名查译文
+ 
+-            if(lumpnum >= 0)
++            if(lumpnum >= 0 && CN_Has(text))
++            {
++                item->x = x;
++                item->y = y;
++                item->w = CN_Width(text, CN_BIG);
++                item->h = 16;
++                CN_Draw(x, y, text, CN_BIG, 0);
++            }
++            else if(lumpnum >= 0)
+             {
+                 patch_t *p = W_CacheLumpName(name, PU_CACHE);
+                 item->x = x - SHORT(p->leftoffset);
+--- a/src/strife/p_dialog.c
++++ b/src/strife/p_dialog.c
+@@ -43,6 +43,7 @@
+ #include "f_finale.h"
+ #include "hu_stuff.h"
+ #include "hu_lib.h"
++#include "cn_text.h"
+ 
+ // [SVE] svillarreal
+ #include "i_social.h"
+@@ -115,7 +116,7 @@
+ static mapdialog_t *currentdialog;
+ 
+ // Text at the end of the choices
+-static char dialoglastmsgbuffer[48];
++static char dialoglastmsgbuffer[160];
+ 
+ // Item to display to player when picked up or recieved
+ static char pickupstring[46];
+@@ -1338,8 +1339,8 @@
+     int i;
+     int height;
+     int finaly;
+-    char choicetext[64];
+-    char choicetext2[64];
++    char choicetext[256];  // [CN] 原为 64
++    char choicetext2[256];
+ 
+     // Run down bonuscount faster than usual so that flashes from being given
+     // items are less obvious.
+@@ -1415,7 +1416,7 @@
+         for(i = 0; i < dialogmenu.numitems - 1; i++)
+         {
+             DEH_snprintf(choicetext, sizeof(choicetext),
+-                         "%d) %s", i + 1, currentdialog->choices[i].text);
++                         "%d) %s", i + 1, CN_T(currentdialog->choices[i].text));
+             
+             // alternate text for items that need money
+             if(currentdialog->choices[i].needamounts[0] > 0)
+@@ -1423,7 +1424,7 @@
+                 // haleyjd 20120401: necessary to avoid undefined behavior:
+                 M_StringCopy(choicetext2, choicetext, sizeof(choicetext2));
+                 DEH_snprintf(choicetext, sizeof(choicetext),
+-                             "%s for %d", choicetext2,
++                             CN_T("%s for %d"), choicetext2,
+                              currentdialog->choices[i].needamounts[0]);
+             }
+ 
+@@ -1731,7 +1732,7 @@
+     }
+ 
+     DEH_snprintf(dialoglastmsgbuffer, sizeof(dialoglastmsgbuffer),
+-                 "%d) %s", i + 1, byetext);
++                 "%d) %s", i + 1, CN_T(byetext));
+ }
+ 
+ //
+--- a/src/strife/p_enemy.c
++++ b/src/strife/p_enemy.c
+@@ -27,6 +27,7 @@
+ #include "doomdef.h"
+ #include "m_misc.h"
+ #include "p_local.h"
++#include "cn_text.h"
+ #include "s_sound.h"
+ #include "g_game.h"
+ #include "z_zone.h"     // villsa [STRIFE]
+@@ -3914,7 +3915,7 @@
+     P_spawnChalice(actor, type);
+ }
+ 
+-static char ctcmsgbuf[80];
++static char ctcmsgbuf[160];
+ 
+ //
+ // A_FlagStandCheck
+@@ -3994,8 +3995,8 @@
+                             S_StartSound(fog, sfx_telept);
+                             actor->flags &= ~MF_JUSTATTACKED; // disarm
+                             M_snprintf(ctcmsgbuf, sizeof(ctcmsgbuf),
+-                                "%s chalice returned to base!",
+-                                mo->type == MT_INV_BLUE_CHALICE ? "Blue" : "Red");
++                                CN_T("%s chalice returned to base!"),
++                                CN_T(mo->type == MT_INV_BLUE_CHALICE ? "Blue" : "Red"));
+                             P_MessageAllPlayers(ctcmsgbuf, sfx_radio);
+                         }
+                     }
+--- a/src/strife/p_inter.c
++++ b/src/strife/p_inter.c
+@@ -33,6 +33,7 @@
+ #include "p_dialog.h"   // villsa [STRIFE]
+ #include "s_sound.h"
+ #include "p_inter.h"
++#include "cn_text.h"
+ 
+ #include "st_stuff.h"   // [SVE] svillarreal
+ #include "hu_stuff.h"   // villsa [STRIFE]
+@@ -449,7 +450,7 @@
+     return true;
+ }
+ 
+-static char ctcbuffer[80];
++static char ctcbuffer[160];
+ 
+ //
+ // P_MessageAllPlayers
+@@ -507,8 +508,8 @@
+                     S_StartSound(fog, sfx_telept);
+                     fog = P_SpawnMobj(special->x, special->y, special->z, MT_TFOG);
+                     S_StartSound(fog, sfx_telept);
+-                    M_snprintf(ctcbuffer, sizeof(ctcbuffer), "%s team chalice recovered!",
+-                        type == MT_CTC_FLAGSPOT_BLUE ? "Blue" : "Red");
++                    M_snprintf(ctcbuffer, sizeof(ctcbuffer), CN_T("%s team chalice recovered!"),
++                        CN_T(type == MT_CTC_FLAGSPOT_BLUE ? "Blue" : "Red"));
+                     P_MessageAllPlayers(ctcbuffer, sfx_yeah);
+                 }
+                 return;
+@@ -528,8 +529,8 @@
+ {
+     if(P_GiveInventoryItem(toucher->player, special->sprite, special->type))
+     {
+-        M_snprintf(ctcbuffer, sizeof(ctcbuffer), "%s team chalice stolen!",
+-            special->type == MT_INV_BLUE_CHALICE ? "Blue" : "Red");
++        M_snprintf(ctcbuffer, sizeof(ctcbuffer), CN_T("%s team chalice stolen!"),
++            CN_T(special->type == MT_INV_BLUE_CHALICE ? "Blue" : "Red"));
+         P_MessageAllPlayers(ctcbuffer, sfx_alarm);
+         P_RemoveMobj(special);
+         toucher->player->bonuscount += BONUSADD;
+@@ -629,8 +630,8 @@
+     }
+ 
+     // own flag is at base, and touching own base with other team's flag; SCORE!
+-    M_snprintf(ctcbuffer, sizeof(ctcbuffer), "%s team scores! (%d/%d)",
+-               myteam == CTC_TEAM_BLUE ? "Blue" : "Red", score, ctcpointlimit);
++    M_snprintf(ctcbuffer, sizeof(ctcbuffer), CN_T("%s team scores! (%d/%d)"),
++               CN_T(myteam == CTC_TEAM_BLUE ? "Blue" : "Red"), score, ctcpointlimit);
+     P_MessageAllPlayers(ctcbuffer, sfx_yeah);
+ 
+     // take away other team's chalice from inventory; this will force the flag base
+@@ -643,7 +644,7 @@
+ }
+ 
+ // villsa [STRIFE]
+-static char pickupmsg[80];
++static char pickupmsg[200];
+ 
+ //
+ // P_CheckTalismans
+@@ -675,15 +676,15 @@
+     {
+     case MT_AZTECARTI_RED:
+         M_snprintf(pickupmsg, sizeof(pickupmsg), 
+-                   "You have a feeling that it wasn't to be touched...%s", extra);
++                   CN_T("You have a feeling that it wasn't to be touched...%s"), CN_T(extra));
+         break;
+     case MT_AZTECARTI_GREEN:
+         M_snprintf(pickupmsg, sizeof(pickupmsg), 
+-                   "Whatever it is, it doesn't belong in this world...%s", extra);
++                   CN_T("Whatever it is, it doesn't belong in this world...%s"), CN_T(extra));
+         break;
+     case MT_AZTECARTI_BLUE:
+         M_snprintf(pickupmsg, sizeof(pickupmsg),
+-                   "It must do something...%s", extra);
++                   CN_T("It must do something...%s"), CN_T(extra));
+         break;
+     default:
+         break;
+@@ -1015,7 +1016,7 @@
+         if(special->info->name)
+         {
+             DEH_snprintf(pickupmsg, sizeof(pickupmsg), 
+-                         "You picked up the %s.", DEH_String(special->info->name));
++                         CN_T("You picked up the %s."), CN_T(DEH_String(special->info->name)));
+         }
+         else
+             DEH_snprintf(pickupmsg, sizeof(pickupmsg), "You picked up the item.");
+@@ -1054,7 +1055,7 @@
+ }
+ 
+ // villsa [STRIFE]
+-static char plrkilledmsg[80];
++static char plrkilledmsg[160];
+ 
+ //
+ // KillMobj
+@@ -1096,7 +1097,7 @@
+ 
+             // villsa [STRIFE] new messages when fragging players
+             DEH_snprintf(plrkilledmsg, sizeof(plrkilledmsg),
+-                         "%s killed %s",
++                         CN_T("%s killed %s"),
+                          srcName,  // fixed/changed for [SVE]
+                          dstName);
+ 
+--- a/src/strife/p_spec.c
++++ b/src/strife/p_spec.c
+@@ -37,6 +37,7 @@
+ 
+ #include "r_local.h"
+ #include "p_local.h"
++#include "cn_text.h"
+ 
+ #include "g_game.h"
+ 
+@@ -562,7 +563,7 @@
+ //
+ 
+ // [STRIFE]
+-static char crosslinestr[90];
++static char crosslinestr[160];
+ 
+ //
+ // P_CrossSpecialLine - TRIGGER
+@@ -1318,7 +1319,7 @@
+                 mapname = DEH_String(" New Area");
+ 
+             DEH_snprintf(crosslinestr, sizeof(crosslinestr), 
+-                         "Entering%s", mapname);
++                         CN_T("Entering%s"), CN_T(mapname));
+             thing->player->message = crosslinestr;
+ 
+             if(netgame && deathmatch)
+@@ -1336,7 +1337,7 @@
+                     seconds = (levelTimeCount/TICRATE) % 60;
+ 
+                     DEH_snprintf(crosslinestr, sizeof(crosslinestr), 
+-                                 "%02d:%02d time left", 
++                                 CN_T("%02d:%02d time left"), 
+                                  minutes, seconds);
+                     break;
+                 }
+--- a/src/strife/p_user.c
++++ b/src/strife/p_user.c
+@@ -24,6 +24,7 @@
+ #include "doomdef.h"
+ #include "d_event.h"
+ #include "p_local.h"
++#include "cn_text.h"
+ #include "sounds.h"     // villsa [STRIFE]
+ #include "p_dialog.h"   // villsa [STRIFE]
+ #include "d_main.h"     // villsa [STRIFE]
+@@ -39,7 +40,7 @@
+ 
+ void P_DropInventoryItem(player_t* player, int sprite); // villsa [STRIFE]
+ boolean P_ItemBehavior(player_t* player, int item);     // villsa [STRIFE]
+-static char useinventorymsg[44];    // villsa [STRIFE]
++static char useinventorymsg[160];    // villsa [STRIFE]
+ 
+ //
+ // Movement.
+@@ -1007,7 +1008,7 @@
+             name = "Item";
+ 
+         M_snprintf(useinventorymsg, sizeof(useinventorymsg),
+-                   "You used the %s.", name);
++                   CN_T("You used the %s."), CN_T(name));
+         player->message = useinventorymsg;
+ 
+         if(player == &players[consoleplayer])
+--- a/src/strife/s_sound.c
++++ b/src/strife/s_sound.c
+@@ -33,6 +33,7 @@
+ 
+ #include "sounds.h"
+ #include "s_sound.h"
++#include "cn_text.h"
+ 
+ #include "m_misc.h"
+ #include "m_random.h"
+@@ -666,12 +667,17 @@
+ 
+     // user has disabled voices?
+     if(disable_voices)
++    {
++        CN_StartSubtitle(lumpname); // [CN]
+         return;
++    }
+ 
+     // haleyjd 20140906: [SVE] check for demo redirection
+     if(!classicmode && isregistered && gamemap >= 32 && gamemap <= 34)
+         lumpname = S_replaceDemoVoice(lumpname);
+ 
++    CN_StartSubtitle(lumpname); // [CN]
++
+     // have a voice playing already? stop it.
+     if(i_voicehandle >= 0)
+         S_StopChannel(i_voicehandle);
+--- a/src/strife/st_stuff.c
++++ b/src/strife/st_stuff.c
+@@ -39,6 +39,7 @@
+ #include "g_game.h"
+ 
+ #include "st_stuff.h"
++#include "cn_text.h"
+ #include "st_lib.h"
+ #include "r_local.h"
+ 
+@@ -520,7 +521,7 @@
+ void ST_Stop(void);
+ 
+ // [STRIFE]
+-static char st_msgbuf[ST_MSGWIDTH];
++static char st_msgbuf[160];
+ 
+ // [SVE]: For calling from g_game
+ void ST_InvLeft(void)
+@@ -626,9 +627,9 @@
+         inventory_t *inv = &(plyr->inventory[plyr->inventorycursor]);
+         if(inv->amount)
+         {
+-            DEH_snprintf(st_msgbuf, sizeof(st_msgbuf), "%d %s",
++            DEH_snprintf(st_msgbuf, sizeof(st_msgbuf), CN_T("%d %s"),
+                          inv->amount, 
+-                         DEH_String(mobjinfo[inv->type].name));
++                         CN_T(DEH_String(mobjinfo[inv->type].name)));
+             plyr->message = st_msgbuf;
+         }
+     }
+@@ -1106,11 +1107,11 @@
+             plyr->message = "INVALID ITEM";
+         else
+         {
+-            static char itembuf[80];
++            static char itembuf[160];
+             HU_NotifyCheating(plyr);
+             P_GiveItemToPlayer(plyr, states[mobjinfo[item].spawnstate].sprite, item);
+             if(mobjinfo[item].name)
+-                M_snprintf(itembuf, sizeof(itembuf), "You got %s", mobjinfo[item].name);
++                M_snprintf(itembuf, sizeof(itembuf), CN_T("You got %s"), CN_T(mobjinfo[item].name));
+             else
+                 strncpy(itembuf, "You got the stuff", sizeof(itembuf));
+             plyr->message = itembuf;
+@@ -1357,6 +1358,7 @@
+         V_DrawXlaPatch(0, 56, invbakf1);
+         V_DrawPatchDirect(0, 56, invpopf1);
+     }
++    CN_DrawPopupLabels(); // [CN]
+ }
+ 
+ //
+@@ -2148,6 +2150,26 @@
+ void ST_loadGraphics(void)
+ {
+     ST_loadUnloadGraphics(ST_loadCallback);
++
++    // [CN] 换成擦掉英文标签的副本；只做一次
++    {
++        static patch_t *cnpop, *cnpopf, *cnbak, *cnbakf;
++
++        if(!cnpop)
++        {
++            cnpop  = CN_ErasePopupLabels(invpop,   false);
++            cnpopf = CN_ErasePopupLabels(invpopf1, false);
++            cnbak  = CN_ErasePopupLabels(invpbak,  true);
++            cnbakf = CN_ErasePopupLabels(invbakf1, true);
++        }
++        if(cnpop != invpop)
++        {
++            invpop   = cnpop;
++            invpopf1 = cnpopf;
++            invpbak  = cnbak;
++            invbakf1 = cnbakf;
++        }
++    }
+ }
+ 
+ void ST_loadData(void)
+--- a/src/v_video.c
++++ b/src/v_video.c
+@@ -38,6 +38,7 @@
+ #include "m_bbox.h"
+ #include "m_misc.h"
+ #include "v_video.h"
++#include "cn_text.h"
+ #include "w_wad.h"
+ #include "z_zone.h"
+ 
+@@ -188,6 +189,8 @@
+         return;
+     }
+ 
++    CN_CoverPatch(x, y, patch); // [CN]
++
+ #ifdef RANGECHECK
+     if (x + SHORT(patch->width) < 0
+      || x > SCREENWIDTH
+@@ -653,6 +656,7 @@
+     }
+  
+     V_MarkRect (x, y, width, height); 
++    CN_CoverBlock(x, y, width, height); // [CN]
+  
+     dest = dest_screen + y * SCREENWIDTH + x; 
+ 
+@@ -669,6 +673,8 @@
+     uint8_t *buf, *buf1, *data;
+     int x1, y1;
+ 
++    CN_CoverBlock(x, y, w, h); // [CN]
++
+     data = I_VideoBuffer + SCREENWIDTH * y + x;
+     buf = data;
+ 
+@@ -1226,6 +1232,13 @@
+     patch_t *patch;
+     int initx = x;
+ 
++    str = CN_T(str);
++    if(CN_Has(str))
++    {
++        CN_Draw(x, y, str, CN_BIG, 0);
++        return;
++    }
++
+     for(rover = str; *rover; rover++)
+     {
+         c = toupper(*rover);
+@@ -1269,6 +1282,10 @@
+     int widestwidth = 0;
+     int width = 0;
+ 
++    str = CN_T(str);
++    if(CN_Has(str))
++        return CN_Width(str, CN_BIG);
++
+     for(rover = str; *rover; rover++)
+     {
+         c = toupper(*rover);
+@@ -1312,6 +1329,8 @@
+     const char *rover;
+     int height = 20; // always at least 20px
+ 
++    str = CN_T(str);
++
+     for(rover = str; *rover; rover++)
+     {
+         if(*rover == '\n')

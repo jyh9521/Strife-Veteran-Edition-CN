@@ -1,0 +1,69 @@
+# 《冲突：老兵版》简体中文汉化
+
+这是 PC 版《冲突：老兵版》（*Strife: Veteran Edition*）的简体中文汉化工程。游戏自带引擎的 GPL 源码，汉化在源码上加入中文显示和字幕，重新编译 `strife-ve.exe`，译文和字库放在单独的 `strife-cn.wad` 里。仓库里只有工具、引擎改动、译文和文档，补丁要用自己的正版游戏在本地生成。
+
+**当前状态：测试版。** 编译、译文表和对话排版已经离线校验，还没有在游戏里检查过。
+
+## 安装
+
+先按下文“从源码构建”生成补丁，退出游戏后执行：
+
+```powershell
+python tools/install.py --game "<游戏目录>"
+```
+
+脚本把原版程序备份为 `strife-ve-original.exe`，再放入新程序和 `strife-cn.wad`，不改动其他文件。启动参数加 `-english` 可以临时切回英文。卸载并还原原版程序：
+
+```powershell
+python tools/install.py --game "<游戏目录>" --restore
+```
+
+## 覆盖范围
+
+| 内容 | 状态 |
+|---|---|
+| 对话、选项和任务日志 | 已翻译，1029 条 |
+| 菜单、设置说明、物品、地名、提示和路人台词 | 已翻译，932 条 |
+| 过场旁白、结局和黑鸟的无线电语音 | 英文配音，加中文字幕，184 段 |
+| 菜单标题、帮助页、状态弹窗里的图片文字 | 运行时改用中文字体绘制 |
+| 标题画面标志、制作人员名单、GPL 许可文本、键名 | 保留英文 |
+
+无线电语音没有官方文本，字幕按听写的英文翻译，个别词句可能有出入。
+
+适用于 Steam 版（buildid 7919178）。GOG 版没有测试。
+
+## 从源码构建
+
+需要：
+
+- Python 3.12 或更新版本
+- Visual Studio 的 C++ 生成工具（x86）
+- [SDL2 开发包](https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10)（`SDL2-devel-2.32.10-VC.zip`）
+- 放在 `build/fonts/` 的 `NotoSansSC-VF.ttf`（[思源黑体](https://github.com/google/fonts/tree/main/ofl/notosanssc)）和 `NotoSerifSC-VF.ttf`（[思源宋体](https://github.com/google/fonts/tree/main/ofl/notoserifsc)）
+
+在仓库根目录执行，尖括号里的内容换成实际路径：
+
+```powershell
+python -m pip install -r requirements.txt
+python tools/build_engine.py --game "<游戏目录>" --sdl2 "<SDL2 目录>"
+python tools/build_wad.py
+```
+
+构建脚本只读取游戏目录，结果写在 `build/`。运行测试：
+
+```powershell
+python -m unittest discover -s tests
+python tests/build_render.py --sdl2 "<SDL2 目录>/include"
+python tests/check_layout.py --game "<游戏目录>"
+```
+
+## 参与翻译
+
+译文在 `locales/zh-CN/`：`dialogue.tsv` 是对话和日志，`ui.tsv` 是界面文字，`subtitles.tsv` 是语音字幕。对话原文属于游戏数据，表里只有散列。译名见[名词表](docs/GLOSSARY.md)，引擎改动和格式见[技术记录](docs/TECHNICAL.md)，游戏内检查步骤见[测试](docs/TESTING.md)。反馈问题时请附截图和所在场景。
+
+## 许可与致谢
+
+- `engine/` 是对 Strife: Veteran Edition 源码的改动，使用 [GPL v2](engine/COPYING.txt)。原版源码来自 Night Dive Studios 和 Chocolate Doom 的贡献者。
+- 其他代码使用 [MIT 许可](LICENSE)，译文使用 [CC BY-SA 4.0](LICENSE-translations.md)。
+- 中文字形来自思源黑体和思源宋体，使用 SIL Open Font License 1.1。
+- 游戏及其素材的权利归原权利人所有。
