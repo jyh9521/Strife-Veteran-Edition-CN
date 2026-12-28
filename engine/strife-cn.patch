@@ -433,6 +433,53 @@
      M_DialogDimMsg(8, 180, buf, true);
      HUlib_drawYellowText(8, 180, buf, true);
  }
+--- a/src/strife/fe_menuengine.c
++++ b/src/strife/fe_menuengine.c
+@@ -43,6 +43,7 @@
+ #include "fe_gamepad.h"
+ #include "fe_graphics.h"
+ #include "fe_menuengine.h"
++#include "cn_text.h"
+ #include "fe_menus.h"
+ #include "fe_mouse.h"
+ #include "fe_multiplayer.h"
+@@ -623,12 +624,35 @@
+ 
+ 
+ //
++// [CN] 原坐标按英文宽度定，中文短得多会显得偏左；只有大字命令的菜单改为整块居中
++//
++static int FE_CenteredMenuX(femenu_t *menu)
++{
++	int i, w, width = 0;
++
++	for (i = 0; i < menu->numitems; i++)
++	{
++		femenuitem_t *item = &menu->items[i];
++		const char *text = CN_T(item->description);
++
++		if (item->type == FE_MITEM_GAP || item->type == FE_MITEM_END)
++			continue;
++		if (item->type != FE_MITEM_CMD || item->font != FE_FONT_BIG || !CN_Has(text))
++			return menu->x;
++		if ((w = CN_Width(text, CN_BIG)) > width)
++			width = w;
++	}
++
++	return width ? (SCREENWIDTH - width) / 2 : menu->x;
++}
++
++//
+ // Draw a menu
+ //
+ void FE_MenuDraw(femenu_t *menu)
+ {
+ 	int i;
+-	int x = menu->x;
++	int x = FE_CenteredMenuX(menu); // [CN]
+ 	int y = menu->y;
+ 	int width = 0;
+ 
 --- a/src/strife/g_game.c
 +++ b/src/strife/g_game.c
 @@ -69,6 +69,7 @@
@@ -756,13 +803,35 @@
  #include "p_dialog.h"
  
  // [SVE]
-@@ -666,14 +667,29 @@
+@@ -666,14 +667,51 @@
  }
  
  //
++// M_CenteredMenuX
++//
++// [CN] 原坐标按英文宽度定，中文短得多会显得偏左；只有大字命令的菜单改为整块居中
++//
++static int M_CenteredMenuX(menu_t *menu)
++{
++    int i, w, width = 0;
++
++    for(i = 0; i < menu->numitems; i++)
++    {
++        const char *text = CN_T(DEH_String(menu->menuitems[i].name));
++
++        if(menu->menuitems[i].status != 1 || !CN_Has(text))
++            return menu->x;
++        if((w = CN_Width(text, CN_BIG)) > width)
++            width = w;
++    }
++
++    return (SCREENWIDTH - width) / 2;
++}
++
++//
 +// M_DrawTitlePatch
 +//
-+// [CN] 菜单标题图块有译文时，改为以图块中线为准居中写字
++// [CN] 菜单标题图块有译文时，改为在屏幕中间写字
 +//
 +static void M_DrawTitlePatch(int x, int y, const char *lumpname)
 +{
@@ -770,7 +839,7 @@
 +    const char *text  = CN_T(lumpname);
 +
 +    if(CN_Has(text))
-+        CN_DrawCentered(x - SHORT(patch->leftoffset) + SHORT(patch->width) / 2, y, text, CN_BIG, 0);
++        CN_DrawCentered(SCREENWIDTH / 2, y, text, CN_BIG, 0);
 +    else
 +        V_DrawPatchDirect(x, y, patch);
 +}
@@ -788,7 +857,7 @@
  
      for (i = 0;i < load_end; i++)
      {
-@@ -765,7 +781,7 @@
+@@ -765,7 +803,7 @@
  {
      int             i;
  
@@ -797,7 +866,7 @@
      for (i = 0;i < load_end; i++)
      {
          // [SVE]
-@@ -891,7 +907,7 @@
+@@ -891,7 +929,7 @@
  //
  //      M_QuickSave
  //
@@ -806,7 +875,7 @@
  
  void M_QuickSaveResponse(int key)
  {
-@@ -937,7 +953,7 @@
+@@ -937,7 +975,7 @@
          quickSaveSlot = -2;	// means to pick a slot now
          return;
      }
@@ -815,7 +884,7 @@
      M_StartMessage(tempstring,M_QuickSaveResponse,true);
  }
  
-@@ -973,7 +989,7 @@
+@@ -973,7 +1011,7 @@
          M_StartMessage(DEH_String(i_seejoysticks ? QSAVESPOTGP : QSAVESPOT),NULL,false);
          return;
      }
@@ -824,7 +893,7 @@
      M_StartMessage(tempstring,M_QuickLoadResponse,true);
  }
  
-@@ -1027,7 +1043,7 @@
+@@ -1027,7 +1065,7 @@
  //
  void M_DrawSound(void)
  {
@@ -833,7 +902,7 @@
  
      M_DrawThermo(SoundDef.x,SoundDef.y+LINEHEIGHT*(sfx_vol+1),
                   16,sfxVolume);
-@@ -1139,8 +1155,8 @@
+@@ -1139,8 +1177,8 @@
  //
  void M_DrawNewGame(void)
  {
@@ -844,7 +913,7 @@
   
  	FE_NX_DrawToolTips(4);
   
-@@ -1205,8 +1221,7 @@
+@@ -1205,8 +1243,7 @@
  void M_DrawOptions(void)
  {
      // haleyjd 08/27/10: [STRIFE] M_OPTTTL -> M_OPTION
@@ -854,7 +923,7 @@
  
      // haleyjd 08/26/10: [STRIFE] Removed messages, sensitivity, detail.
  
-@@ -1668,6 +1683,10 @@
+@@ -1668,6 +1705,10 @@
      int             w = 0;
      int             c;
  
@@ -865,7 +934,7 @@
      for (i = 0;i < strlen(string);i++)
      {
          c = toupper(string[i]) - HU_FONTSTART;
-@@ -1691,6 +1710,10 @@
+@@ -1691,6 +1732,10 @@
      int             h;
      int             height = SHORT(hu_font[0]->height);
  
@@ -876,7 +945,7 @@
      h = height;
      for (i = 0;i < strlen(string);i++)
          if (string[i] == '\n')
-@@ -1721,6 +1744,10 @@
+@@ -1721,6 +1766,10 @@
      int         cx;
      int         cy;
  
@@ -887,7 +956,7 @@
      ch = string;
      cx = x;
      cy = y;
-@@ -1808,6 +1835,10 @@
+@@ -1808,6 +1857,10 @@
      if(!bl)
          return;
  
@@ -898,7 +967,7 @@
      // outer loop - run to end of string
      do
      {
-@@ -2650,7 +2681,7 @@
+@@ -2650,7 +2703,7 @@
      static short y;
      unsigned int i;
      unsigned int max;
@@ -907,7 +976,7 @@
      const char  *name;
      int          start;
  
-@@ -2664,6 +2695,12 @@
+@@ -2664,6 +2717,12 @@
      // Horiz. & Vertically center string and print it.
      if (messageToPrint)
      {
@@ -920,7 +989,7 @@
          start = 0;
          y = 100 - M_StringHeight(messageString) / 2;
          while (messageString[start] != '\0')
-@@ -2694,7 +2731,7 @@
+@@ -2694,7 +2753,7 @@
  
              x = 160 - M_StringWidth(string) / 2;
              M_WriteText(x, y, string);
@@ -929,7 +998,16 @@
          }
  
          if (messageHelp)
-@@ -2740,8 +2777,17 @@
+@@ -2726,7 +2785,7 @@
+         currentMenu->routine();         // call Draw routine
+ 
+     // DRAW MENU
+-    x = currentMenu->x;
++    x = M_CenteredMenuX(currentMenu); // [CN]
+     y = currentMenu->y;
+     max = currentMenu->numitems;
+ 
+@@ -2740,8 +2799,17 @@
          if(*name)
          {
              int lumpnum = W_CheckNumForName(name);
@@ -978,7 +1056,26 @@
  
      // Run down bonuscount faster than usual so that flashes from being given
      // items are less obvious.
-@@ -1415,7 +1416,7 @@
+@@ -1385,14 +1386,16 @@
+         }
+ 
+         // draw character name
+-        M_WriteText(12, 18, dialogname);
++        // [CN] 原位置压着人物画的边框，中文名改为和正文对齐
++        M_WriteText(CN_Has(CN_T(dialogname)) ? 20 : 12, 18, dialogname);
+         y = 28;
+ 
+         if(blackbirdvoice) // [SVE]
+         {
+             const char *msg = "BlackBird is listening...";
+             int x = 300 - HUlib_yellowTextWidth(msg);
+-            HUlib_drawYellowText(x, 181, msg, true);
++            // [CN] 中文字更高，上移以免压住下边框
++            HUlib_drawYellowText(x, CN_Has(CN_T(msg)) ? 173 : 181, msg, true);
+         }
+ 
+         // show text (optional for dialogs with voices)
+@@ -1415,7 +1418,7 @@
          for(i = 0; i < dialogmenu.numitems - 1; i++)
          {
              DEH_snprintf(choicetext, sizeof(choicetext),
@@ -987,7 +1084,7 @@
              
              // alternate text for items that need money
              if(currentdialog->choices[i].needamounts[0] > 0)
-@@ -1423,7 +1424,7 @@
+@@ -1423,7 +1426,7 @@
                  // haleyjd 20120401: necessary to avoid undefined behavior:
                  M_StringCopy(choicetext2, choicetext, sizeof(choicetext2));
                  DEH_snprintf(choicetext, sizeof(choicetext),
@@ -996,7 +1093,7 @@
                               currentdialog->choices[i].needamounts[0]);
              }
  
-@@ -1731,7 +1732,7 @@
+@@ -1731,7 +1734,7 @@
      }
  
      DEH_snprintf(dialoglastmsgbuffer, sizeof(dialoglastmsgbuffer),

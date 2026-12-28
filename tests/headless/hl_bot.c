@@ -165,6 +165,17 @@ static void CheckOverlap(void)
 {
     int i, j;
 
+    // 有人物画的对话，文字不能碰到画的边框（框内为 14-307, 13-187）
+    if(menuactive && menuindialog && W_CheckNumForName(currentdialog->backpic) != -1)
+        for(i = 0; i < numspans; i++)
+        {
+            span_t *a = &spans[i];
+
+            if(a->x2 > 55 && a->x1 < 1550 && a->y2 > 55 && a->y1 < 945
+            && (a->x1 < 70 || a->x2 > 1535 || a->y1 < 65 || a->y2 > 935) && !Seen("FAIL", a->s))
+                Log("FAIL\t%d\t对话压住边框 %d,%d-%d,%d %s", gamemap, a->x1, a->y1, a->x2, a->y2, a->s);
+        }
+
     for(i = 0; i < numspans; i++)
         for(j = i + 1; j < numspans; j++)
         {
@@ -482,6 +493,8 @@ static void TalkAll(void)
                 break;
             talks++;
             Pump(19);
+            if(talks == 1)
+                Shot("talk_m%02d", map);
             // 用键盘选择第一项能满足的选项
             for(i = 0; i < dialogmenu.numitems - 1; i++)
             {
@@ -676,7 +689,7 @@ static void End(const char *ending)
 
 static void Play(const char *ending)
 {
-    // 按剧情先后排列。拿到圣印后引擎会把 3 换成 30、7 换成 10
+    // 按剧情先后排列。拿到魔符后引擎会把 3 换成 30、7 换成 10
     static const int route[] = { 2, 3, 2, 4, 2, 5, 3, 2, 6, 3, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
                                  11, 12, 10, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 };
     int i;
@@ -697,7 +710,7 @@ static void Play(const char *ending)
         }
         Pump(5);
         God();
-        Log("MAP\t%d\t到达，任务 %08x，圣印 %d", gamemap, plr->questflags,
+        Log("MAP\t%d\t到达，任务 %08x，魔符 %d", gamemap, plr->questflags,
             plr->weaponowned[wp_sigil] ? plr->sigiltype + 1 : 0);
         Shot("map_%02d_m%02d", i, gamemap);
         if(!last)
@@ -780,6 +793,8 @@ static void MenuTour(void)
             Shot("fe_%02d_%02d", i, n);
         }
     }
+    currentFEMenu = &mainMenu;
+    Shot("fe_main");
     Log("FE\t0\t选项菜单完成");
 }
 

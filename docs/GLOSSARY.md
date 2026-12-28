@@ -3,6 +3,7 @@
 | 原文 | 译名 | 说明 |
 |---|---|---|
 | Strife: Veteran Edition | 冲突：老兵版 | 游戏名，写作《冲突：老兵版》 |
+| Strife: Quest for the Sigil | 冲突：魔符任务 | 1996 年初代的游戏名，写作《冲突：魔符任务》 |
 | The Order | 教团 | 敌方宗教政权 |
 | The Front | 阵线 | 抵抗组织 |
 | Acolyte | 侍僧 |  |
@@ -18,7 +19,7 @@
 | Oracle | 神谕者 |  |
 | Entity | 实体 |  |
 | One God | 唯一真神 |  |
-| Sigil | 圣印 |  |
+| Sigil | 魔符 |  |
 | Spectre | 幽魂 |  |
 | BlackBird | 黑鸟 | 通讯器里的联络人 |
 | Tarnhill | 塔恩希尔 |  |

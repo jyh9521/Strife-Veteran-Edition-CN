@@ -2,7 +2,7 @@ role	source	target
 text	You fool! You've set off the alarm.	你这蠢货！警报被你触发了
 text	STRIFE: Veteran Edition	冲突：老兵版
 title	Veteran Edition	冲突：老兵版
-title	Quest for the Sigil	寻找圣印
+title	Quest for the Sigil	魔符任务
 title	Trust No One (Demo)	别相信任何人（试玩版）
 title	M_NGAME	新游戏
 title	M_OPTION	选项
@@ -338,7 +338,7 @@ text	mini missile launcher	微型飞弹发射器
 text	mauler	粉碎者
 text	crossbow	弩
 text	Grenade launcher	榴弹发射器
-text	SIGIL	圣印
+text	SIGIL	魔符
 text	rat buddy	老鼠伙伴
 text	BROKEN POWER COUPLING	损坏的电力耦合器
 text	Health	生命
@@ -506,7 +506,7 @@ title	Punch Dagger	拳刃
 title	Assault Rifle	突击枪
 title	Mini-Missile Launcher	微型飞弹发射器
 title	Flamethrower	喷火器
-title	Sigil of the One God	唯一真神的圣印
+title	Sigil of the One God	唯一真神的魔符
 title	Previous Weapon	上一把武器
 title	Next Weapon	下一把武器
 title	Sensitivity X	水平灵敏度
@@ -724,7 +724,7 @@ title	Joy-Cons connected to console	已连接主机的 Joy-Con
 title	Switch Pro Controller compatible	兼容 Switch Pro 手柄
 text	Toggle automatic aim assistance on or off. If off, you'll need to be exactly on the mark to hit enemies above or below.	开启或关闭自动瞄准辅助。关闭后，必须准确瞄准，才能打中高处或低处的敌人。
 title	You will run automatically, the run button will make you walk instead.	默认奔跑，按住奔跑键则改为行走。
-text	The game will behave as much as possible like the original "Strife: Quest for the Sigil", even including some bugs.	尽量还原初版《冲突：寻找圣印》的表现，连部分漏洞也一并保留。
+text	The game will behave as much as possible like the original "Strife: Quest for the Sigil", even including some bugs.	尽量还原初版《冲突：魔符任务》的表现，连部分漏洞也一并保留。
 text	If enabled along with interpolation, the game will cap to 60 FPS. Uses less CPU, saves laptop battery power. Vsync overrides this.	与插值同时启用时，帧率上限为 60。可降低处理器占用，节省笔记本电量。垂直同步优先于此项。
 text	A directional HUD arrow to help you figure out where those bullets came from, so you can get some payback.	用方向箭头提示子弹从哪里射来，方便你以牙还牙。
 text	Select the type of game that will be played. Deathmatch is normal rules; AltDeath adds item respawning, and weapons don't stay.	选择游戏类型。死斗为普通规则；变体死斗中物品会重生，武器不会留在原地。
@@ -894,7 +894,7 @@ text	HELP:WEAPONS:MINI-MISSILE LAUNCHER	微型飞弹发射器
 text	HELP:WEAPONS:GRENADE LAUNCHER	榴弹发射器
 text	HELP:WEAPONS:FLAMETHROWER	喷火器
 text	HELP:WEAPONS:MAULER	粉碎者
-text	HELP:WEAPONS:SIGIL OF THE ONE GOD	唯一真神的圣印
+text	HELP:WEAPONS:SIGIL OF THE ONE GOD	唯一真神的魔符
 text	HELP:WEAPONS:NEXT WEAPON	下一把武器
 text	HELP:WEAPONS:PREVIOUS WEAPON	上一把武器
 text	HELP:MAP:TOGGLE MAP VIEW	开关地图
