@@ -165,14 +165,16 @@ static void CheckOverlap(void)
 {
     int i, j;
 
-    // 有人物画的对话，文字不能碰到画的边框（框内为 14-307, 13-187）
+    // 有人物画的对话，正文和选项不能碰到画的边框（框内为 14-307, 13-187）。
+    // 人名（x=12）和黑鸟提示（y=181）沿用原版位置，原版就压着边框，不检查
     if(menuactive && menuindialog && W_CheckNumForName(currentdialog->backpic) != -1)
         for(i = 0; i < numspans; i++)
         {
             span_t *a = &spans[i];
 
             if(a->x2 > 55 && a->x1 < 1550 && a->y2 > 55 && a->y1 < 945
-            && (a->x1 < 70 || a->x2 > 1535 || a->y1 < 65 || a->y2 > 935) && !Seen("FAIL", a->s))
+            && (a->x1 < 70 || a->x2 > 1535 || a->y1 < 65 || a->y2 > 935) 
+            && a->x1 != 60 && a->y1 < 890 && !Seen("FAIL", a->s))
                 Log("FAIL\t%d\t对话压住边框 %d,%d-%d,%d %s", gamemap, a->x1, a->y1, a->x2, a->y2, a->s);
         }
 

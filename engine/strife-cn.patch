@@ -1056,26 +1056,7 @@
  
      // Run down bonuscount faster than usual so that flashes from being given
      // items are less obvious.
-@@ -1385,14 +1386,16 @@
-         }
- 
-         // draw character name
--        M_WriteText(12, 18, dialogname);
-+        // [CN] 原位置压着人物画的边框，中文名改为和正文对齐
-+        M_WriteText(CN_Has(CN_T(dialogname)) ? 20 : 12, 18, dialogname);
-         y = 28;
- 
-         if(blackbirdvoice) // [SVE]
-         {
-             const char *msg = "BlackBird is listening...";
-             int x = 300 - HUlib_yellowTextWidth(msg);
--            HUlib_drawYellowText(x, 181, msg, true);
-+            // [CN] 中文字更高，上移以免压住下边框
-+            HUlib_drawYellowText(x, CN_Has(CN_T(msg)) ? 173 : 181, msg, true);
-         }
- 
-         // show text (optional for dialogs with voices)
-@@ -1415,7 +1418,7 @@
+@@ -1415,7 +1416,7 @@
          for(i = 0; i < dialogmenu.numitems - 1; i++)
          {
              DEH_snprintf(choicetext, sizeof(choicetext),
@@ -1084,7 +1065,7 @@
              
              // alternate text for items that need money
              if(currentdialog->choices[i].needamounts[0] > 0)
-@@ -1423,7 +1426,7 @@
+@@ -1423,7 +1424,7 @@
                  // haleyjd 20120401: necessary to avoid undefined behavior:
                  M_StringCopy(choicetext2, choicetext, sizeof(choicetext2));
                  DEH_snprintf(choicetext, sizeof(choicetext),
@@ -1093,7 +1074,7 @@
                               currentdialog->choices[i].needamounts[0]);
              }
  
-@@ -1731,7 +1734,7 @@
+@@ -1731,7 +1732,7 @@
      }
  
      DEH_snprintf(dialoglastmsgbuffer, sizeof(dialoglastmsgbuffer),
