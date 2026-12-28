@@ -841,7 +841,9 @@ dialogue	You are an unpleasant distraction.	你真是个让人不快的干扰。
 dialogue	You'll never find anything if you hang around here.	在这儿晃来晃去，你什么也找不到。
 dialogue	The river of time moves forever onward, while you stand still.	时间之河奔流不息，而你却驻足不前。
 title	HELP:TITLE	帮助
-text	HELP:FOOTER	键盘　　鼠标　　手柄
+text	HELP:KEYBOARD	键盘
+text	HELP:MOUSE	鼠标
+text	HELP:GAMEPAD	手柄
 text	HELP:MOVEMENT:*	移动
 text	HELP:INVENTORY:*	物品栏
 text	HELP:WEAPONS:*	武器

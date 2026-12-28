@@ -717,7 +717,7 @@
  
  // orange keyboard font
  #define FONT_FMT_KB    "HFNT%.3d"
-@@ -443,11 +446,75 @@
+@@ -443,11 +446,132 @@
  // Drawing Functions
  //
  
@@ -753,9 +753,54 @@
 +      "HELP:MENUS:SCREENSHOT" }
 +};
 +
++// 标题两侧的横条，配色与大字相同
++static void M_HelpDrawBar(int x1, int x2)
++{
++    CN_Fill(x1, 24, x2 - x1, 1, 19, 11, 11);
++    CN_Fill(x1, 20, x2 - x1, 1, 155, 139, 111);
++    CN_Fill(x1, 21, x2 - x1, 3, 167, 155, 119);
++    CN_Fill(x1 + 1, 21, x2 - x1 - 2, 1, 39, 0, 0);
++    CN_Fill(x1 + 1, 22, x2 - x1 - 2, 1, 23, 0, 0);
++}
++
++// 从文字右侧到按键名之间的点线，位置与原图相同
++static void M_HelpDrawDots(int x1, int y)
++{
++    int x;
++
++    for(x = 221; x > x1 + 3; x -= 8)
++    {
++        CN_Fill(x, y + 3, 2, 4, 0, 19, 0);
++        CN_Fill(x - 1, y + 4, 4, 2, 0, 19, 0);
++        CN_Fill(x, y + 4, 2, 1, 151, 83, 0);
++        CN_Fill(x, y + 5, 2, 1, 167, 103, 0);
++    }
++}
++
++// 底部的“键盘/鼠标/手柄”，各用对应按键字体的颜色
++static void M_HelpDrawFooter(int x, int y)
++{
++    static const struct { const char *text; cnstyle_t style; } parts[] =
++    {
++        { "HELP:KEYBOARD", CN_HELPKEY   }, { "/", CN_HELPKEY },
++        { "HELP:MOUSE",    CN_HELPMOUSE }, { "/", CN_HELPKEY },
++        { "HELP:GAMEPAD",  CN_HELPPAD   }
++    };
++    size_t i;
++
++    for(i = 0; i < arrlen(parts); i++)
++    {
++        const char *text = CN_T(parts[i].text);
++
++        CN_Draw(x, y, text, parts[i].style, 0);
++        x += CN_Width(text, parts[i].style) + 2;
++    }
++}
++
 +static boolean M_HelpDrawChinese(void)
 +{
 +    size_t i;
++    int    x;
 +    char   pagenum[8];
 +
 +    if(!CN_Has(CN_T(cnlabels[helppage][0])))
@@ -768,16 +813,28 @@
 +        V_DrawPatch((SCREENWIDTH - SHORT(patch->width)) / 2, 0, patch);
 +    }
 +
-+    CN_Draw(14, 10, CN_T("HELP:TITLE"), CN_BIG, 0);
-+    M_snprintf(pagenum, sizeof(pagenum), "%d/%d", helppage + 1, HELP_NUMPAGES);
-+    // 这个函数到 SCREENWIDTH - 20 就换行，页码要留在左边
-+    HUlib_drawYellowText(SCREENWIDTH - 24 - HUlib_yellowTextWidth(pagenum), 13, pagenum, true);
-+    V_DrawFilledBox(12, 29, SCREENWIDTH - 24, 1, 80);
++    M_HelpDrawBar(6, 16);
++    CN_Draw(18, 11, CN_T("HELP:TITLE"), CN_BIG, 0);
++    M_HelpDrawBar(18 + CN_Width(CN_T("HELP:TITLE"), CN_BIG) + 2, 313);
 +
-+    CN_Draw(14, 38, CN_T(cnlabels[helppage][0]), CN_YELLOWDARK, 0);
++    M_snprintf(pagenum, sizeof(pagenum), "%d/%d", helppage + 1, HELP_NUMPAGES);
++    for(x = 313, i = 0; pagenum[i]; i++)
++    {
++        int c = pagenum[i] - M_FONTSTART;
++        x -= c >= 0 && c < M_FONTSIZE && kbfont[c] ? SHORT(kbfont[c]->width) - 1 : 4;
++    }
++    M_WriteHelpText(pagenum, x, 12, kbfont);
++
++    CN_Draw(13, 38, CN_T(cnlabels[helppage][0]), CN_HELPHEAD, 0);
 +    for(i = 0; i < helpPages[helppage]->numhelpvars; i++)
-+        CN_Draw(26, TEXT_START_Y + (int)i * CNHELP_STEP, CN_T(cnlabels[helppage][i + 1]), CN_WHITE, 0);
-+    CN_Draw(14, 187, CN_T("HELP:FOOTER"), CN_YELLOWDARK, 0);
++    {
++        const char *text = CN_T(cnlabels[helppage][i + 1]);
++        int y = TEXT_START_Y + (int)i * CNHELP_STEP;
++
++        M_HelpDrawDots(24 + CN_Width(text, CN_HELPKEY), y);
++        CN_Draw(24, y, text, CN_HELPKEY, 0);
++    }
++    M_HelpDrawFooter(13, 187);
 +
 +    return true;
 +}

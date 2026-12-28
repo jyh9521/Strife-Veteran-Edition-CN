@@ -39,7 +39,7 @@ python tools/install.py --game "<游戏目录>" --restore
 - Python 3.12 或更新版本
 - Visual Studio 的 C++ 生成工具（x86）
 - [SDL2 开发包](https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10)（`SDL2-devel-2.32.10-VC.zip`）
-- 放在 `build/fonts/` 的 `NotoSansSC-VF.ttf`（[思源黑体](https://github.com/google/fonts/tree/main/ofl/notosanssc)）和 `NotoSerifSC-VF.ttf`（[思源宋体](https://github.com/google/fonts/tree/main/ofl/notoserifsc)）
+- 放在 `build/fonts/` 的 `NotoSansSC-VF.ttf`（[思源黑体](https://github.com/google/fonts/tree/main/ofl/notosanssc)）
 
 在仓库根目录执行，尖括号里的内容换成实际路径：
 
@@ -72,5 +72,5 @@ python tests/headless/run.py --game "<游戏目录>"
 
 - `engine/` 是对 Strife: Veteran Edition 源码的改动，使用 [GPL v2](engine/COPYING.txt)。原版源码来自 Night Dive Studios 和 Chocolate Doom 的贡献者。
 - 其他代码使用 [MIT 许可](LICENSE)，译文使用 [CC BY-SA 4.0](LICENSE-translations.md)。
-- 中文字形来自思源黑体和思源宋体，使用 SIL Open Font License 1.1。
+- 中文字形来自思源黑体，使用 SIL Open Font License 1.1。
 - 游戏及其素材的权利归原权利人所有。

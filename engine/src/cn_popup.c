@@ -21,31 +21,32 @@
 #include "i_swap.h"
 
 #define POP_Y   56      // 弹窗在屏幕上的 y
-#define POP_X   2       // 前景图块的 leftoffset
+#define POP_X   3       // 前景图块的 leftoffset，加上标签区域左侧 1 像素的空白
 #define BAK_X   15      // 背景图块相对前景图块的偏移
 
 static const struct
 {
     int x, y, w, h;     // 前景图块里的标签区域
     const char *key;
+    cnstyle_t style;
 } labels[] =
 {
-    {  21,  8, 53, 10, "STATUS:WEAPONS"   },
-    { 103,  8, 35, 10, "STATUS:AMMO"      },
-    { 107, 19, 57,  7, "STATUS:BULLETS"   },
-    { 107, 27, 40,  7, "STATUS:BOLTS"     },
-    { 108, 35, 56,  7, "STATUS:POISON"    },
-    { 108, 43, 56,  7, "STATUS:ELECTRIC"  },
-    { 107, 51, 58,  7, "STATUS:GRENADES"  },
-    { 108, 59, 60,  7, "STATUS:EXPLOSIVE" },
-    { 108, 67, 60,  7, "STATUS:PHOSPHOR"  },
-    { 107, 75, 57,  7, "STATUS:MISSILES"  },
-    { 107, 83, 50,  7, "STATUS:CELLS"     },
-    { 242,  8, 34, 10, "STATUS:STATS"     },
-    { 242, 19, 56,  7, "STATUS:ACCURACY"  },
-    { 242, 43, 47,  7, "STATUS:STAMINA"   },
-    { 242, 64, 29, 10, "STATUS:KEYS"      },
-    { 275, 64, 23, 10, "STATUS:COM"       },
+    {  21,  8, 53, 10, "STATUS:WEAPONS",   CN_LABELHEAD },
+    { 103,  8, 35, 10, "STATUS:AMMO",      CN_LABELHEAD },
+    { 107, 19, 57,  7, "STATUS:BULLETS",   CN_LABEL },
+    { 107, 27, 40,  7, "STATUS:BOLTS",     CN_LABEL },
+    { 108, 35, 56,  7, "STATUS:POISON",    CN_LABELDIM },
+    { 108, 43, 56,  7, "STATUS:ELECTRIC",  CN_LABELDIM },
+    { 107, 51, 58,  7, "STATUS:GRENADES",  CN_LABEL },
+    { 108, 59, 60,  7, "STATUS:EXPLOSIVE", CN_LABELDIM },
+    { 108, 67, 60,  7, "STATUS:PHOSPHOR",  CN_LABELDIM },
+    { 107, 75, 57,  7, "STATUS:MISSILES",  CN_LABEL },
+    { 107, 83, 50,  7, "STATUS:CELLS",     CN_LABEL },
+    { 242,  8, 34, 10, "STATUS:STATS",     CN_LABELHEAD },
+    { 242, 19, 56,  7, "STATUS:ACCURACY",  CN_LABEL },
+    { 242, 43, 47,  7, "STATUS:STAMINA",   CN_LABEL },
+    { 242, 64, 29, 10, "STATUS:KEYS",      CN_LABELHEAD },
+    { 275, 64, 23, 10, "STATUS:COM",       CN_LABELHEAD },
 };
 
 #define NUMLABELS (sizeof(labels) / sizeof(*labels))
@@ -148,5 +149,13 @@ void CN_DrawPopupLabels(void)
         return;
 
     for(i = 0; i < NUMLABELS; i++)
-        CN_Draw(labels[i].x + POP_X, POP_Y + labels[i].y, CN_T(labels[i].key), CN_LABEL, 0);
+    {
+        const char *text = CN_T(labels[i].key);
+        int x = labels[i].x + POP_X, y = POP_Y + labels[i].y;
+
+        // 标题下面有一条与文字等宽的线
+        if(labels[i].style == CN_LABELHEAD)
+            CN_Fill(x, y + 8, CN_Width(text, CN_LABELHEAD) - 1, 1, 23, 79, 11);
+        CN_Draw(x, y, text, labels[i].style, 0);
+    }
 }

@@ -67,29 +67,69 @@ typedef struct
 
 typedef struct
 {
-    int  font;              // 0 小字 1 大字 2 标签
+    int  font;              // 0 小字 1 大字 2 标签 3 帮助页
     int  lineheight;        // 320x200 单位
     int  origheight;        // 原版字高，用来和原位置对齐
     byte top[3], bottom[3]; // 笔画颜色渐变
     byte edgetop[3], edgebottom[3];
     byte outer[3];
+    // 不为 0 时改用原版字体的分行颜色，不做平滑渐变
+    int  steps;
+    const byte (*fill)[3];
+    const byte (*edge)[3];  // NULL 表示单色描边 outer
+    boolean noedge;
 } cnstyledef_t;
+
+// 以下颜色逐行取自原版图片
+#define BIG_STEPS 17
+static const byte bigfill[BIG_STEPS][3] =
+{
+    { 135, 15, 15 }, { 135, 15, 15 }, { 119, 11, 11 }, { 107, 7, 7 }, { 91, 7, 7 },
+    { 79, 0, 0 }, { 63, 0, 0 }, { 63, 0, 0 }, { 51, 0, 0 }, { 51, 0, 0 }, { 39, 0, 0 },
+    { 39, 0, 0 }, { 39, 0, 0 }, { 23, 0, 0 }, { 23, 0, 0 }, { 23, 0, 0 }, { 23, 0, 0 }
+};
+static const byte bigedge[BIG_STEPS][3] =
+{
+    { 107, 87, 71 }, { 107, 87, 71 }, { 119, 99, 79 }, { 119, 99, 79 }, { 131, 111, 91 },
+    { 131, 111, 91 }, { 131, 111, 91 }, { 143, 127, 99 }, { 143, 127, 99 }, { 143, 127, 99 },
+    { 155, 139, 111 }, { 155, 139, 111 }, { 155, 139, 111 }, { 167, 155, 119 },
+    { 167, 155, 119 }, { 167, 155, 119 }, { 167, 155, 119 }
+};
+static const byte labelfill[5][3] =
+    { { 215, 179, 0 }, { 231, 211, 0 }, { 215, 179, 0 }, { 199, 151, 0 }, { 183, 127, 0 } };
+static const byte labeldim[1][3] = { { 199, 151, 0 } };
+static const byte labelhead[5][3] =
+    { { 47, 111, 27 }, { 35, 95, 19 }, { 23, 79, 11 }, { 15, 67, 7 }, { 15, 67, 7 } };
+static const byte helphead[5][3] =
+    { { 107, 7, 7 }, { 119, 11, 11 }, { 135, 15, 15 }, { 147, 19, 19 }, { 163, 23, 23 } };
+static const byte helpkey[5][3] =
+    { { 135, 63, 0 }, { 151, 83, 0 }, { 167, 103, 0 }, { 183, 127, 0 }, { 199, 151, 0 } };
+static const byte helpmouse[5][3] =
+    { { 35, 103, 115 }, { 47, 115, 127 }, { 59, 127, 139 }, { 75, 139, 155 }, { 91, 155, 167 } };
+static const byte helppad[5][3] =
+    { { 155, 151, 151 }, { 171, 167, 167 }, { 183, 183, 183 }, { 199, 195, 195 }, { 215, 211, 211 } };
 
 static const cnstyledef_t styles[CN_NUMSTYLES] =
 {
     { 0, 12,  7, { 247, 211,  71 }, { 223, 159,   0 }, {  55,   0,   0 }, {  55,   0,   0 }, { 0, 0, 0 } },
     { 0, 12,  6, { 243, 223,  15 }, { 207, 147,   0 }, {  47,  43,  19 }, {  47,  43,  19 }, { 0, 0, 0 } },
     { 0, 12,  6, { 243, 223,  15 }, { 207, 147,   0 }, {  27,  15,  15 }, {  27,  15,  15 }, { 0, 0, 0 } },
-    { 1, 20, 16, { 187,  31,  23 }, {  95,   3,   3 }, { 187, 163, 115 }, { 231, 215, 167 }, { 19, 11, 11 } },
+    { 1, 20, 17, { 0 }, { 0 }, { 0 }, { 0 }, { 19, 11, 11 }, BIG_STEPS, bigfill, bigedge },
     { 0, 13,  7, { 255, 251, 235 }, { 235, 223, 191 }, {   0,   0,   0 }, {   0,   0,   0 }, { 0, 0, 0 } },
-    { 2, 10,  7, { 231, 219, 187 }, { 203, 187, 147 }, {  19,  15,  11 }, {  19,  15,  11 }, { 0, 0, 0 } },
+    { 2, 10,  7, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, 5, labelfill, NULL, true },
+    { 2, 10,  7, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, 1, labeldim,  NULL, true },
+    { 2, 10,  7, { 0 }, { 0 }, { 0 }, { 0 }, { 0 }, 5, labelhead, NULL, true },
+    { 3, 12,  7, { 0 }, { 0 }, { 0 }, { 0 }, { 19, 11, 11 }, 5, helphead,  NULL },
+    { 3, 12,  7, { 0 }, { 0 }, { 0 }, { 0 }, { 19, 11, 11 }, 5, helpkey,   NULL },
+    { 3, 12,  7, { 0 }, { 0 }, { 0 }, { 0 }, { 19, 11, 11 }, 5, helpmouse, NULL },
+    { 3, 12,  7, { 0 }, { 0 }, { 0 }, { 0 }, { 19, 11, 11 }, 5, helppad,   NULL },
 };
 
 static boolean      cn_enabled;
 static byte        *cn_file;
 static cntable_t   *cn_strings;
 static cntable_t   *cn_subs;
-static cnfont_t    *cn_fonts[3];
+static cnfont_t    *cn_fonts[4];
 
 static unsigned int cn_layer[CN_LAYER_W * CN_LAYER_H];
 static int          cn_dirty1 = CN_LAYER_H, cn_dirty2 = 0;
@@ -141,10 +181,11 @@ static boolean CN_LoadFile(const char *path)
         cn_fonts[0] = CN_FindLump("CNFONTS", len);
         cn_fonts[1] = CN_FindLump("CNFONTB", len);
         cn_fonts[2] = CN_FindLump("CNFONTL", len);
+        cn_fonts[3] = CN_FindLump("CNFONTH", len);
     }
     fclose(f);
 
-    return cn_strings && cn_subs && cn_fonts[0] && cn_fonts[1] && cn_fonts[2];
+    return cn_strings && cn_subs && cn_fonts[0] && cn_fonts[1] && cn_fonts[2] && cn_fonts[3];
 }
 
 void CN_Init(void)
@@ -481,6 +522,26 @@ static void CN_Shade(byte *out, const byte *top, const byte *bottom, int pos, in
         out[i] = CN_Gamma(top[i] + (bottom[i] - top[i]) * pos / range);
 }
 
+// 取第 plane 层在 pos 行（相对字身顶端）的颜色
+static void CN_RowColor(byte *out, const cnstyledef_t *def, int plane, int pos, int em)
+{
+    if(def->steps)
+    {
+        const byte (*ramp)[3] = plane == 0 ? def->fill : plane == 1 ? def->edge : NULL;
+        int i = pos < 0 ? 0 : pos * def->steps / em;
+
+        if(i >= def->steps)
+            i = def->steps - 1;
+        CN_Shade(out, ramp ? ramp[i] : def->outer, def->outer, 0, 1);
+    }
+    else if(plane == 0)
+        CN_Shade(out, def->top, def->bottom, pos, em);
+    else if(plane == 1)
+        CN_Shade(out, def->edgetop, def->edgebottom, pos, em);
+    else
+        CN_Shade(out, def->outer, def->outer, 0, 1);
+}
+
 // 按层序号画一行：先画完整行的描边，再画笔画，相邻的字不会互相压住
 static void CN_DrawSpan(int lx, int ly, const char *s, int len,
                         const cnstyledef_t *def)
@@ -489,7 +550,7 @@ static void CN_DrawSpan(int lx, int ly, const char *s, int len,
     const char *end = s + len;
     int         plane;
 
-    for(plane = font->planes - 1; plane >= 0; plane--)
+    for(plane = def->noedge ? 0 : font->planes - 1; plane >= 0; plane--)
     {
         const char *p = s;
         int         x = lx;
@@ -513,12 +574,7 @@ static void CN_DrawSpan(int lx, int ly, const char *s, int len,
                 if(y < 0 || y >= CN_LAYER_H)
                     continue;
 
-                if(plane == 0)
-                    CN_Shade(rgb, def->top, def->bottom, y - ly, font->em);
-                else if(plane == 1)
-                    CN_Shade(rgb, def->edgetop, def->edgebottom, y - ly, font->em);
-                else
-                    CN_Shade(rgb, def->outer, def->outer, 0, 1);
+                CN_RowColor(rgb, def, plane, y - ly, font->em);
 
                 if(y < cn_dirty1)
                     cn_dirty1 = y;
@@ -554,7 +610,7 @@ static int CN_DrawAligned(int x, int y, const char *s, cnstyle_t style,
         s   = CN_SkipSpaces(s);
         len = CN_LineBreak(s, style, maxwidth, &next);
         if(centered)
-            lx -= CN_SpanWidth(s, len, font) / 2;
+            lx -= CN_SpanWidth(s, len, font) / (2 * CN_SCALE) * CN_SCALE; // 对齐原版像素
         CN_DrawSpan(lx, y * CN_SCALE + ofs, s, len, def);
         s += next;
         lasty = y;
@@ -572,6 +628,26 @@ int CN_Draw(int x, int y, const char *s, cnstyle_t style, int maxwidth)
 void CN_DrawCentered(int cx, int y, const char *s, cnstyle_t style, int maxwidth)
 {
     CN_DrawAligned(cx, y, s, style, maxwidth, true);
+}
+
+void CN_Fill(int x, int y, int w, int h, int r, int g, int b)
+{
+    unsigned int color = CN_Gamma(r) | (CN_Gamma(g) << 8) | (CN_Gamma(b) << 16) | 0xff000000u;
+    int x1 = x * CN_SCALE, x2 = (x + w) * CN_SCALE;
+    int y1 = y * CN_SCALE, y2 = (y + h) * CN_SCALE;
+
+    if(x1 < 0 || y1 < 0 || x2 > CN_LAYER_W || y2 > CN_LAYER_H || x1 >= x2 || y1 >= y2)
+        return;
+    if(y1 < cn_dirty1)
+        cn_dirty1 = y1;
+    if(y2 > cn_dirty2)
+        cn_dirty2 = y2;
+
+    for(; y1 < y2; y1++)
+    {
+        for(x = x1; x < x2; x++)
+            cn_layer[y1 * CN_LAYER_W + x] = color;
+    }
 }
 
 void CN_CoverBlock(int x, int y, int w, int h)

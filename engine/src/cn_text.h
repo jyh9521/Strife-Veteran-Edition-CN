@@ -31,7 +31,13 @@ typedef enum
     CN_YELLOWDARK,  // ffont（带深色描边）
     CN_BIG,         // bigfont
     CN_SUBTITLE,    // 过场字幕
-    CN_LABEL,       // 状态弹窗里的小标签
+    CN_LABEL,       // 状态弹窗：有弹药图标的条目
+    CN_LABELDIM,    // 状态弹窗：次级条目
+    CN_LABELHEAD,   // 状态弹窗：绿色标题
+    CN_HELPHEAD,    // 帮助页：红色分类名
+    CN_HELPKEY,     // 帮助页：正文和“键盘”
+    CN_HELPMOUSE,   // 帮助页：“鼠标”
+    CN_HELPPAD,     // 帮助页：“手柄”
     CN_NUMSTYLES
 } cnstyle_t;
 
@@ -56,6 +62,9 @@ int  CN_LineBreak(const char *s, cnstyle_t style, int maxwidth, int *next);
 // 返回最后一行的 y
 int  CN_Draw(int x, int y, const char *s, cnstyle_t style, int maxwidth);
 void CN_DrawCentered(int cx, int y, const char *s, cnstyle_t style, int maxwidth);
+
+// 在文字层上画一个色块
+void CN_Fill(int x, int y, int w, int h, int r, int g, int b);
 
 // 后画的原版图块要盖住先画的文字
 void CN_CoverPatch(int x, int y, patch_t *patch);
