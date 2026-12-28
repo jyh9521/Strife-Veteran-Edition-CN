@@ -240,7 +240,7 @@ dialogue	You seem fine to me.	我看你没什么事。
 text	Stamina +10!	耐力 +10！
 text	Accuracy +10!	精准 +10！
 text	BlackBird is listening...	黑鸟正在听……
-text	%s for %d	%s，%d 金币
+text	%s for %d	%s（%d 金币）
 text	You seem to have enough!	你的好像已经够了！
 text	Person	人
 text	BYE!	再见！
@@ -931,3 +931,27 @@ text	HELP:MENUS:ANSWER NO	回答“否”
 text	HELP:MENUS:SCREEN SIZE UP	增大画面
 text	HELP:MENUS:SCREEN SIZE DOWN	缩小画面
 text	HELP:MENUS:SCREENSHOT	截图
+text	Do you really want to leave?\n\n(press confirm to quit)	真的要离开吗？\n\n（按确认退出）
+text	Do you really want to leave?\n\n(press y to quit)	真的要离开吗？\n\n（按 Y 退出）
+text	you can't load while in a net game!\n\npress a key.	联机游戏中不能读取存档！\n\n按任意键
+text	you can't load while in a net game!\n\npress a button.	联机游戏中不能读取存档！\n\n按任意按钮
+text	you can't quickload during a netgame!\n\npress a key.	联机游戏中不能快速读取！\n\n按任意键
+text	you can't quickload during a netgame!\n\npress a button.	联机游戏中不能快速读取！\n\n按任意按钮
+text	you haven't picked a\nquicksave slot yet!\n\npress a key.	你还没有选择\n快速存档栏位！\n\n按任意键
+text	you haven't picked a\nquicksave slot yet!\n\npress a button.	你还没有选择\n快速存档栏位！\n\n按任意按钮
+text	you're not playing a game\n\npress a key.	你还没有开始游戏\n\n按任意键
+text	you're not playing a game\n\npress a button.	你还没有开始游戏\n\n按任意按钮
+text	quicksave over your game named\n\n'%s'?\n\npress y or n.	要快速保存并覆盖存档\n\n“%s”吗？\n\n按 Y 或 N
+text	quicksave over your game named\n\n'%s'?\n\npress confirm or cancel.	要快速保存并覆盖存档\n\n“%s”吗？\n\n按确认或取消
+text	do you want to quickload\n\n'%s'?\n\npress y or n.	要快速读取存档\n\n“%s”吗？\n\n按 Y 或 N
+text	do you want to quickload\n\n'%s'?\n\npress confirm or cancel.	要快速读取存档\n\n“%s”吗？\n\n按确认或取消
+text	you can't start a new game\nwhile in a network game.\n\npress a key.	联机游戏中\n不能开始新游戏\n\n按任意键
+text	you can't start a new game\nwhile in a network game.\n\npress a button.	联机游戏中\n不能开始新游戏\n\n按任意按钮
+text	you can't end a netgame!\n\npress a key.	联机游戏不能中途结束！\n\n按任意键
+text	you can't end a netgame!\n\npress a button.	联机游戏不能中途结束！\n\n按任意按钮
+text	are you sure you want\nto end the game?\n\npress y or n.	确定要结束\n当前游戏吗？\n\n按 Y 或 N
+text	are you sure you want\nto end the game?\n\npress confirm or cancel.	确定要结束\n当前游戏吗？\n\n按确认或取消
+text	You can't save a netgame.\n\npress a key.	联机游戏不能存档\n\n按任意键
+text	You can't save a netgame.\n\npress a button.	联机游戏不能存档\n\n按任意按钮
+text	Want to see the cast?\n\n(Spoiler alert!)\n\npress y or n.	要看角色表吗？\n\n（注意剧透！）\n\n按 Y 或 N
+text	Want to see the cast?\n\n(Spoiler alert!)\n\npress confirm or cancel.	要看角色表吗？\n\n（注意剧透！）\n\n按确认或取消

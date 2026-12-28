@@ -106,13 +106,18 @@ def main():
     a = ap.parse_args()
     a.game, a.sdl2 = a.game.resolve(), a.sdl2.resolve()
 
-    env = vc_env()
     work = ROOT / "build/engine"
     src = a.source.resolve() if a.source else work / "source"
     if not a.source:
         prepare_source(a.game, src)
+    build(a.game, a.sdl2, src, work, incremental=bool(a.source))
+
+
+def build(game: Path, sdl2: Path, src: Path, work: Path, incremental=False, steam=True):
+    """编译 src，结果放在 work/strife-ve.exe。"""
+    env = vc_env()
     obj, lib = work / "obj", work / "lib"
-    if obj.exists() and not a.source:
+    if obj.exists() and not incremental:
         shutil.rmtree(obj)
     obj.mkdir(parents=True, exist_ok=True)
     lib.mkdir(exist_ok=True)
@@ -120,7 +125,7 @@ def main():
     dlls = ["SDL2", "SDL2_mixer", "SDL2_net", "SteamService",
             "avcodec-56", "avformat-56", "avutil-54", "swresample-1", "swscale-3"]
     for d in dlls:
-        import_lib(a.game / f"{d}.dll", lib / f"{d}.lib", env)
+        import_lib(game / f"{d}.dll", lib / f"{d}.lib", env)
 
     # 只从自带的旧框架里取 SDL_mixer / SDL_net 头文件，SDL 本体用 SDL2 的
     inc = work / "include"
@@ -130,8 +135,8 @@ def main():
     fw = src / "xcode/Chocolate/Frameworks"
     shutil.copy(src / "sdl2_mixer/SDL_mixer.h", inc)
     shutil.copy(fw / "SDL_net.framework/Versions/A/Headers/SDL_net.h", inc)
-    steam = (fw / "SteamService.framework/Versions/A/Headers/steamService.h").read_text(encoding="latin-1")
-    (inc / "steamService.h").write_text(steam.replace("dllexport", "dllimport"), encoding="latin-1")
+    header = (fw / "SteamService.framework/Versions/A/Headers/steamService.h").read_text(encoding="latin-1")
+    (inc / "steamService.h").write_text(header.replace("dllexport", "dllimport"), encoding="latin-1")
 
     files = []
     s = src / "src"
@@ -145,9 +150,11 @@ def main():
     files += list((src / "zlib").glob("*.c"))
 
     incs = [src / "msvc2015", s, s / "opengl", s / "strife", src / "textscreen", src / "pcsound",
-            src / "opl", inc, a.sdl2 / "include", src / "lpng1612", src / "zlib", src / "ffmpeg/include"]
+            src / "opl", inc, sdl2 / "include", src / "lpng1612", src / "zlib", src / "ffmpeg/include"]
     defs = ["WIN32", "_USE_STEAM_", "_CRT_SECURE_NO_WARNINGS", "_CRT_SECURE_NO_DEPRECATE",
             "_CRT_NONSTDC_NO_DEPRECATE", 'PROGRAM_PREFIX="chocolate-"', "_WINSOCK_DEPRECATED_NO_WARNINGS"]
+    if not steam:
+        defs.remove("_USE_STEAM_")
     # 不用 /fp:fast 以外的激进选项，保持与原工程 Release 配置一致
     flags = ["/nologo", "/c", "/O2", "/MD", "/Gy", "/arch:SSE2", "/fp:fast", "/W1", "/TC", "/utf-8",
              "/wd4996", "/Brepro"]
@@ -156,7 +163,7 @@ def main():
 
     def compile_one(f: Path):
         o = obj / ("_".join(f.relative_to(src).parts)[:-2] + ".obj")
-        if a.source and o.exists() and o.stat().st_mtime > max(f.stat().st_mtime, newest_header):
+        if incremental and o.exists() and o.stat().st_mtime > max(f.stat().st_mtime, newest_header):
             return o, ""
         return o, run(["cl", *flags, f"/Fo{o}", f], env, work)
 
@@ -169,7 +176,7 @@ def main():
     run(["rc", "/nologo", f"/fo{obj / 'win32.res'}", src / "msvc2015/win32.rc"], env, src / "msvc2015")
     exe = work / "strife-ve.exe"
     rsp.write_text("\n".join(f'"{o}"' for o, _ in res) + f'\n"{obj / "win32.res"}"\n', encoding="utf-8-sig")
-    libs = [lib / f"{d}.lib" for d in dlls] + [a.sdl2 / "lib/x86/SDL2main.lib"]
+    libs = [lib / f"{d}.lib" for d in dlls] + [sdl2 / "lib/x86/SDL2main.lib"]
     run(["link", "/nologo", f"/out:{exe}", "/subsystem:windows", "/machine:x86", "/opt:ref", "/opt:icf",
          "/Brepro", f"/map:{work / 'strife-ve.map'}", "/manifest:embed", f"@{rsp}", *libs,
          "opengl32.lib", "user32.lib", "gdi32.lib", "advapi32.lib", "shell32.lib", "ole32.lib",

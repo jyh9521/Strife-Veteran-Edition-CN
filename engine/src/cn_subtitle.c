@@ -72,7 +72,7 @@ void CN_DrawSubtitle(void)
 {
     char        page[512];
     const char *p, *end;
-    int         elapsed, total, pos, lines, bottom, len;
+    int         elapsed, total, pos, lines, bottom, len, width;
 
     if(!sub_text || !dialogshowtext || menuactive)
         return;
@@ -96,8 +96,14 @@ void CN_DrawSubtitle(void)
     memcpy(page, p, len);
     page[len] = '\0';
 
-    lines  = CN_WrappedLines(page, CN_SUBTITLE, SCREENWIDTH - 2 * SUB_MARGIN);
+    width  = SCREENWIDTH - 2 * SUB_MARGIN;
+    lines  = CN_WrappedLines(page, CN_SUBTITLE, width);
+
+    // 行数不变的前提下收窄，让各行长度接近，避免末行只剩一两个字
+    while(lines > 1 && width > 80 && CN_WrappedLines(page, CN_SUBTITLE, width - 4) == lines)
+        width -= 4;
+
     bottom = gamestate == GS_LEVEL ? 160 : 194;
     CN_DrawCentered(SCREENWIDTH / 2, bottom - lines * CN_LineHeight(CN_SUBTITLE),
-                    page, CN_SUBTITLE, SCREENWIDTH - 2 * SUB_MARGIN);
+                    page, CN_SUBTITLE, width);
 }

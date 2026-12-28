@@ -2,7 +2,7 @@
 
 这是 PC 版《冲突：老兵版》（*Strife: Veteran Edition*）的简体中文汉化工程。游戏自带引擎的 GPL 源码，汉化在源码上加入中文显示和字幕，重新编译 `strife-ve.exe`，译文和字库放在单独的 `strife-cn.wad` 里。仓库里只有工具、引擎改动、译文和文档，补丁要用自己的正版游戏在本地生成。
 
-**当前状态：测试版。** 编译、译文表和对话排版已经离线校验，还没有在游戏里检查过。
+**当前状态：测试版。** 编译、译文表和对话排版已经离线校验，并用脚本自动跑过主线关卡（2 到 29 关）和三种结局。还没有人从头到尾玩过一遍。
 
 ## 安装
 
@@ -55,6 +55,13 @@ python tools/build_wad.py
 python -m unittest discover -s tests
 python tests/build_render.py --sdl2 "<SDL2 目录>/include"
 python tests/check_layout.py --game "<游戏目录>"
+```
+
+自动通关测试会另外编译一个不含 Steam 接口的程序，在隐藏窗口里用游戏文件的副本运行。日志和截图在 `build/headless/`，检查范围见[测试](docs/TESTING.md)：
+
+```powershell
+python tests/headless/build.py --game "<游戏目录>" --sdl2 "<SDL2 目录>"
+python tests/headless/run.py --game "<游戏目录>"
 ```
 
 ## 参与翻译

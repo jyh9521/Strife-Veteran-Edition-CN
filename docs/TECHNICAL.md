@@ -1,6 +1,6 @@
 # 技术记录
 
-对象是 Steam 版 buildid 7919178。输入文件的校验值在 [inputs.json](inputs.json)。结论来自源码、文件比对和离线测试，还没有在游戏里观察过。
+对象是 Steam 版 buildid 7919178。输入文件的校验值在 [inputs.json](inputs.json)。结论来自源码、文件比对、离线测试和自动通关测试。
 
 ## 编译
 
