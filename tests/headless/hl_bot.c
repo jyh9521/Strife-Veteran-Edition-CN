@@ -879,14 +879,14 @@ static void SignTour(void)
     static const struct { int map; const char *name, *swap; int dy; } signs[] =
     {
         { 2, "SIGN02" }, { 2, "SIGN03" }, { 2, "SIGN04" }, { 2, "SIGN05" }, { 2, "SIGN06" }, { 2, "SIGN07" },
-        { 2, "SIGN18" }, { 2, "BANR10", NULL, 90 },
+        { 2, "SIGN18" }, { 2, "BANR10", NULL, 78 },
         { 3, "SIGN09" }, { 3, "SIGN10" }, { 3, "SIGN11" }, { 3, "SIGN20" },
         { 4, "SIGN08" }, { 4, "SIGN16" }, { 4, "SWSIGN01", "SWSIGN02", 30 },
         { 5, "SIGN17" }, { 6, "SIGN01" }, { 9, "GODSCRN1", "GODSCRN2", 108 },
         { 11, "SIGN14" }, { 11, "SIGN24" }, { 17, "SIGN19" }, { 20, "SIGN21" }, { 23, "SIGN23" },
         { 27, "SWIRON05", "SWIRON06", 68 },
         // 出口牌和“有效”在关卡里看不到正面，借这面墙检查
-        { 27, "SWIRON06", "SWFORC04", 62 }, { 27, "SWFORC04", "SWEXIT02", 24 }, { 27, "SWEXIT02", "SWEXIT01", 24 }, { 31, "SIGN15" }, { 33, "SIGN22" },
+        { 27, "SWIRON06", "SWFORC04", 56 }, { 27, "SWFORC04", "SWEXIT02", 24 }, { 27, "SWEXIT02", "SWEXIT01", 24 }, { 31, "SIGN15" }, { 33, "SIGN22" },
     };
     int i, j, pass, map = 0;
 
@@ -966,6 +966,8 @@ static void SignTour(void)
                     if(slot == 2) side->toptexture = t2;
                     if(slot == 3) side->bottomtexture = t2;
                 }
+                else if(i && signs[i - 1].swap && !strcmp(signs[i - 1].swap, signs[i].name))
+                    continue;   // 上一项已经截过
                 Pump(1);
                 me->floorz = z - 200 * FRACUNIT;
                 me->ceilingz = z + 200 * FRACUNIT;
