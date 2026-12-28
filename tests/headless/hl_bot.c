@@ -29,6 +29,7 @@
 #include "doomstat.h"
 #include "f_finale.h"
 #include "fe_frontend.h"
+#include "fe_gamepad.h"
 #include "fe_menuengine.h"
 #include "fe_menus.h"
 #include "g_game.h"
@@ -728,7 +729,8 @@ static void MenuTour(void)
         FE_CmdKeyboardMap, FE_CmdKeyboardMenu, FE_CmdKeyboardMove, FE_CmdKeyboardWeapons,
         FE_CmdMouse, FE_CmdMouseButtons, FE_CmdGraphics, FE_CmdGfxBasic, FE_CmdGfxLights,
         FE_CmdGfxSprites, FE_CmdGfxAdvanced, FE_CmdAudio, FE_CmdAbout, FE_CmdAbout2,
-        FE_CmdMPOptions, FE_CmdMulti
+        FE_CmdMPOptions, FE_CmdMulti, FE_CmdGamepad, FE_CmdSelGamepad, FE_CmdGPAxes, FE_CmdGPAutomap,
+        FE_CmdGPMenus, FE_CmdGPMovement, FE_CmdGPInv, FE_CmdGPGyro
     };
     extern menu_t *currentMenu;
     extern short itemOn;
@@ -781,6 +783,51 @@ static void MenuTour(void)
     Log("FE\t0\t选项菜单完成");
 }
 
+// 高级选项直接读 SDL 事件，按键要从 SDL 送进去
+static void SdlKey(SDL_Scancode code, SDL_Keycode sym)
+{
+    SDL_Event ev;
+
+    memset(&ev, 0, sizeof(ev));
+    ev.type = SDL_KEYDOWN;
+    ev.key.state = SDL_PRESSED;
+    ev.key.keysym.scancode = code;
+    ev.key.keysym.sym = sym;
+    SDL_PushEvent(&ev);
+    Pump(80); // 切换页面的过渡结束后才接受下一个键
+}
+
+// 没有输入时菜单不能自己动，按一次键只走一步
+static void IdleMenu(void)
+{
+    extern femenu_t *currentFEMenu;
+    femenu_t *menu;
+    int item, i, moved = 0;
+
+    G_InitNew(sk_baby, 2);
+    Pump(10);
+    FE_StartInGameOptionsMenu();
+    menu = currentFEMenu;
+    item = menu->itemon;
+    for(i = 0; i < 350; i++)
+    {
+        Pump(1);
+        if(!FE_InOptionsMenu() || currentFEMenu != menu || menu->itemon != item)
+            moved++;
+    }
+    Log("%s\t0\t没有输入时，%d 帧里有 %d 帧自己动了", moved ? "FAIL" : "IDLE", i, moved);
+    Shot("idle");
+    SdlKey(SDL_SCANCODE_DOWN, SDLK_DOWN);
+    Log("%s\t0\t按下方向键：第 %d 项到第 %d 项", currentFEMenu->itemon == item + 1 ? "IDLE" : "FAIL", item, currentFEMenu->itemon);
+    SdlKey(SDL_SCANCODE_RETURN, SDLK_RETURN);
+    Log("%s\t0\t按回车进入子菜单", currentFEMenu != menu ? "IDLE" : "FAIL");
+    SdlKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    Log("%s\t0\t按 Esc 返回上级", currentFEMenu == menu ? "IDLE" : "FAIL");
+    SdlKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+    Pump(5);
+    Log("%s\t0\t再按 Esc 回到游戏", FE_InOptionsMenu() ? "FAIL" : "IDLE");
+}
+
 void HL_Run(void)
 {
     int p = M_CheckParmWithArgs("-hl", 1);
@@ -800,6 +847,8 @@ void HL_Run(void)
             G_InitNew(sk_baby, atoi(myargv[i]));
             TalkMap(atoi(myargv[i]));
         }
+    else if(!strcmp(myargv[p + 1], "idle"))
+        IdleMenu();
     else if(!strcmp(myargv[p + 1], "end"))
     {
         G_InitNew(sk_baby, 29);

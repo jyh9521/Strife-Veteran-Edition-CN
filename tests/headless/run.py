@@ -65,7 +65,7 @@ def main():
     ap.add_argument("--timeout", type=int, default=500)
     a = ap.parse_args()
     base = prepare(a.game)
-    jobs = [("menu", ["menu"], False), ("menu-gl", ["menu"], True)]
+    jobs = [("menu", ["menu"], False), ("menu-gl", ["menu"], True), ("idle", ["idle"], True)]
     jobs += [(f"play-{e}", ["play", e], False) for e in ("good", "blah", "bad")]
     jobs += [(f"end-{e}", ["end", e], False) for e in ("good", "blah", "bad")]
     jobs += [("play-good-gl", ["play", "good"], True)]
@@ -75,7 +75,7 @@ def main():
     kinds, failed = defaultdict(dict), False
     with ThreadPoolExecutor(a.jobs) as ex:
         for name, rc, sec, log in ex.map(run, [(*j, base, a.timeout) for j in jobs]):
-            ok = rc == 0 and "\nDONE\t" in log
+            ok = rc == 0 and "\nDONE\t" in log and "\nFAIL\t" not in log
             failed |= not ok
             print(f"{'通过' if ok else '失败'} {name}: 返回值 {rc}，{sec:.0f} 秒")
             for line in log.splitlines():
