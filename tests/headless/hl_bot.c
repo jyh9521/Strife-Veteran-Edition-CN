@@ -15,8 +15,10 @@
 //    -hl talk <图>   该图所有对话的所有选项
 //    -hl play <结局> 从第一关连续走到结局：good、blah、bad
 //    -hl menu        菜单、帮助、弹窗
+//    -hl signs       走到每种中文招牌前截图（只有 OpenGL 渲染会换贴图），另截一张地图
 //
 
+#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -845,6 +847,160 @@ static void IdleMenu(void)
     Log("%s\t0\t再按 Esc 回到游戏", FE_InOptionsMenu() ? "FAIL" : "IDLE");
 }
 
+//
+// 场景贴图
+//
+
+// 从墙面 (x1,y1) 到 (x2,y2) 之间有没有挡住视线的线
+static boolean Blocked(line_t *skip, fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2, fixed_t z)
+{
+    divline_t a = { x1, y1, x2 - x1, y2 - y1 }, b;
+    int i;
+
+    for(i = 0; i < numlines; i++)
+    {
+        line_t *li = &lines[i];
+
+        if(li == skip || P_PointOnDivlineSide(li->v1->x, li->v1->y, &a) == P_PointOnDivlineSide(li->v2->x, li->v2->y, &a))
+            continue;
+        P_MakeDivline(li, &b);
+        if(P_PointOnDivlineSide(x1, y1, &b) == P_PointOnDivlineSide(x2, y2, &b))
+            continue;
+        if(!li->backsector || li->frontsector->floorheight >= z || li->backsector->floorheight >= z ||
+           li->frontsector->ceilingheight <= z || li->backsector->ceilingheight <= z)
+            return true;
+    }
+
+    return false;
+}
+
+static void SignTour(void)
+{
+    static const struct { int map; const char *name, *swap; int dy; } signs[] =
+    {
+        { 2, "SIGN02" }, { 2, "SIGN03" }, { 2, "SIGN04" }, { 2, "SIGN05" }, { 2, "SIGN06" }, { 2, "SIGN07" },
+        { 2, "SIGN18" }, { 2, "BANR10" },
+        { 3, "SIGN09" }, { 3, "SIGN10" }, { 3, "SIGN11" }, { 3, "SIGN20" },
+        { 4, "SIGN08" }, { 4, "SIGN16" }, { 4, "SWSIGN01", "SWSIGN02", 30 },
+        { 5, "SIGN17" }, { 6, "SIGN01" }, { 9, "GODSCRN1", "GODSCRN2", 108 },
+        { 11, "SIGN14" }, { 11, "SIGN24" }, { 17, "SIGN19" }, { 20, "SIGN21" }, { 23, "SIGN23" },
+        { 27, "SWIRON05", "SWIRON06", 68 },
+        // 出口牌和“有效”在关卡里看不到正面，借这面墙检查
+        { 27, "SWIRON06", "SWEXIT01", 45 }, { 27, "SWEXIT01", "SWEXIT02", 28 }, { 27, "SWEXIT02", "SWFORC04", 50 }, { 31, "SIGN15" }, { 33, "SIGN22" },
+    };
+    int i, j, pass, map = 0;
+
+    for(i = 0; i < (int)arrlen(signs); i++)
+    {
+        int  tex = R_CheckTextureNumForName((char *)signs[i].name);
+        boolean found = false;
+
+        if(signs[i].map != map)
+        {
+            G_InitNew(sk_baby, map = signs[i].map);
+            Pump(5);
+            God();
+            Pump(200);  // 等提示文字消失
+        }
+        for(j = 0; j < numlines * 2 && !found; j++)
+        {
+            line_t   *li = &lines[j / 2];
+            side_t   *side;
+            sector_t *front, *back;
+            mobj_t   *me = plr->mo;
+            fixed_t   len, nx, ny, mx, my, bottom, top, z;
+            int       slot, d, flip = j & 1 ? -1 : 1;
+
+            if((j & 1) && !li->backsector)
+                continue;
+            side = &sides[li->sidenum[j & 1]];
+            slot = side->midtexture == tex ? 1 : side->toptexture == tex ? 2 : side->bottomtexture == tex ? 3 : 0;
+            if(!slot)
+                continue;
+            front = flip == 1 ? li->frontsector : li->backsector;
+            back = flip == 1 ? li->backsector : li->frontsector;
+            if(slot > 1 && !back)
+                continue;
+            len = (fixed_t)(sqrt((double)li->dx * li->dx + (double)li->dy * li->dy));
+            nx = FixedDiv(li->dy, len) * flip;
+            ny = -FixedDiv(li->dx, len) * flip;
+            mx = li->v1->x + li->dx / 2 + nx;
+            my = li->v1->y + li->dy / 2 + ny;
+            bottom = slot == 2 ? back->ceilingheight : front->floorheight;
+            top = slot == 3 ? back->floorheight : front->ceilingheight;
+            if(top <= bottom)
+                continue;
+            // 一面墙可能比贴图高，只看贴图所在的一头
+            if(top - bottom > textureheight[tex])
+            {
+                if(slot == 2 && !(li->flags & ML_DONTPEGTOP))
+                    top = bottom + textureheight[tex];
+                else
+                    bottom = top - textureheight[tex];
+            }
+            z = bottom + (top - bottom) / 2;
+            // 开关上的字不在贴图正中
+            if(signs[i].dy)
+                z = top - signs[i].dy * FRACUNIT;
+            for(d = signs[i].dy ? 48 : 72; d >= 32; d -= 8)
+                if(!Blocked(li, mx, my, mx + nx * d, my + ny * d, z))
+                    break;
+            if(d < 32)
+                continue;
+            found = true;
+
+            P_UnsetThingPosition(me);
+            me->x = mx + nx * d;
+            me->y = my + ny * d;
+            P_SetThingPosition(me);
+            me->flags |= MF_NOGRAVITY | MF_NOCLIP;
+            me->momx = me->momy = me->momz = 0;
+            me->angle = R_PointToAngle2(0, 0, -nx, -ny);
+            plr->pitch = 0;
+            for(pass = 0; pass < (signs[i].swap ? 2 : 1); pass++)
+            {
+                if(pass)
+                {
+                    int t2 = R_CheckTextureNumForName((char *)signs[i].swap);
+                    if(slot == 1) side->midtexture = t2;
+                    if(slot == 2) side->toptexture = t2;
+                    if(slot == 3) side->bottomtexture = t2;
+                }
+                Pump(1);
+                me->floorz = z - 200 * FRACUNIT;
+                me->ceilingz = z + 200 * FRACUNIT;
+                me->z = z - plr->viewheight;
+                Shot("sign_%s", pass ? signs[i].swap : signs[i].name);
+            }
+        }
+        if(!found)
+            Log("SIGN\t%d\t没找到 %s", map, signs[i].name);
+    }
+    G_InitNew(sk_baby, 2);
+    Pump(5);
+    God();
+    Pump(200);
+    // 箱子上的字
+    for(i = 0; i < NUMMOBJTYPES; i++)
+    {
+        const char *spr = sprnames[states[mobjinfo[i].spawnstate].sprite];
+        mobj_t *me = plr->mo, *box;
+
+        if(strcmp(spr, "ROKT") && strcmp(spr, "BBOX"))
+            continue;
+        box = P_SpawnMobj(me->x + FixedMul(48 * FRACUNIT, finecosine[me->angle >> ANGLETOFINESHIFT]),
+                          me->y + FixedMul(48 * FRACUNIT, finesine[me->angle >> ANGLETOFINESHIFT]),
+                          me->z + 30 * FRACUNIT, i);
+        box->flags |= MF_NOGRAVITY;
+        Pump(2);
+        Shot("item_%s", spr);
+        P_RemoveMobj(box);
+    }
+    Key(key_map_toggle);
+    Pump(5);
+    Shot("automap");
+}
+
 void HL_Run(void)
 {
     int p = M_CheckParmWithArgs("-hl", 1);
@@ -864,6 +1020,8 @@ void HL_Run(void)
             G_InitNew(sk_baby, atoi(myargv[i]));
             TalkMap(atoi(myargv[i]));
         }
+    else if(!strcmp(myargv[p + 1], "signs"))
+        SignTour();
     else if(!strcmp(myargv[p + 1], "idle"))
         IdleMenu();
     else if(!strcmp(myargv[p + 1], "end"))

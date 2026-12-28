@@ -65,7 +65,7 @@ def main():
     ap.add_argument("--timeout", type=int, default=500)
     a = ap.parse_args()
     base = prepare(a.game)
-    jobs = [("menu", ["menu"], False), ("menu-gl", ["menu"], True), ("idle", ["idle"], True)]
+    jobs = [("menu", ["menu"], False), ("menu-gl", ["menu"], True), ("idle", ["idle"], True), ("signs", ["signs"], True)]
     jobs += [(f"play-{e}", ["play", e], False) for e in ("good", "blah", "bad")]
     jobs += [(f"end-{e}", ["end", e], False) for e in ("good", "blah", "bad")]
     jobs += [("play-good-gl", ["play", "good"], True)]

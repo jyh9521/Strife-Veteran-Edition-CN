@@ -127,6 +127,7 @@ static const cnstyledef_t styles[CN_NUMSTYLES] =
 
 static boolean      cn_enabled;
 static byte        *cn_file;
+static int          cn_filelen;
 static cntable_t   *cn_strings;
 static cntable_t   *cn_subs;
 static cnfont_t    *cn_fonts[4];
@@ -176,6 +177,7 @@ static boolean CN_LoadFile(const char *path)
     if(len >= 12 && (cn_file = malloc(len)) != NULL &&
        fread(cn_file, 1, len, f) == (size_t)len && !memcmp(cn_file, "PWAD", 4))
     {
+        cn_filelen  = len;
         cn_strings  = CN_FindLump("CNTEXT", len);
         cn_subs     = CN_FindLump("CNSUBS", len);
         cn_fonts[0] = CN_FindLump("CNFONTS", len);
@@ -226,6 +228,11 @@ void CN_Init(void)
 boolean CN_Enabled(void)
 {
     return cn_enabled;
+}
+
+const void *CN_GetLump(const char *name)
+{
+    return cn_enabled ? CN_FindLump(name, cn_filelen) : NULL;
 }
 
 //=============================================================================

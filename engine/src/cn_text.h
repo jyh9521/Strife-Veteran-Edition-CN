@@ -45,6 +45,9 @@ typedef enum
 void CN_Init(void);
 boolean CN_Enabled(void);
 
+// strife-cn.wad 里的数据块，没有就返回 NULL
+const void *CN_GetLump(const char *name);
+
 // 按原文查译文，查不到就返回传入的指针
 const char *CN_T(const char *s);
 

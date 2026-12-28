@@ -4,11 +4,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 import check_text  # noqa: E402
 import install  # noqa: E402
 import locale_data as ld  # noqa: E402
+import signs  # noqa: E402
 
 
 class LocaleTest(unittest.TestCase):
@@ -22,6 +25,26 @@ class LocaleTest(unittest.TestCase):
 
     def test_tables(self):
         self.assertEqual(check_text.main(), 0)
+
+
+class SignsTest(unittest.TestCase):
+    def test_apply(self):
+        # 先用下方像素填补，再叠加；0 不改
+        k = signs.K
+        px = np.array([[1, 2], [3, 4], [5, 6]])
+        over = np.zeros((k, k), np.uint8)
+        over[0, 0] = 99
+        out = signs.apply(px, [(0, 0, 2, 2, -signs.BELOW)], 1, 0, over)
+        self.assertEqual(out.shape, (3 * k, 2 * k))
+        self.assertEqual(out[0, k], 99)
+        self.assertEqual(out[0, k + 1], 6)
+        self.assertEqual(out[2 * k - 1, 0], 5)
+
+    def test_layout_matches_table(self):
+        rows = {r["texture"]: r["target"] for r in ld.read_tsv("signs.tsv")}
+        self.assertEqual(set(rows), set(signs.SIGNS))
+        for name, target in rows.items():
+            self.assertEqual(len(target.split("|")), len(signs.SIGNS[name][2]), name)
 
 
 class InstallTest(unittest.TestCase):

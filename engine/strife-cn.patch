@@ -135,6 +135,122 @@
      free(buf);
  }
  
+--- a/src/opengl/rb_data.c
++++ b/src/opengl/rb_data.c
+@@ -29,6 +29,7 @@
+ #include "deh_str.h"
+ #include "i_swap.h"
+ #include "p_local.h"
++#include "cn_text.h"
+ 
+ rbTexture_t *lightmapTextures;
+ int lightmapCount;
+@@ -51,6 +52,10 @@
+ 
+ extern SDL_Window *windowscreen;
+ 
++// [CN] cn_signs.c
++void CN_UploadSign(const char *name, rbTexture_t *rbTexture, byte *data, byte *paldata,
++                   const int translation, boolean bright);
++
+ //
+ // RB_GetScreenBufferData
+ //
+@@ -212,7 +217,7 @@
+ //
+ 
+ void RB_CreateBrightMap1(rbTextureData_t *texdata, byte *data, byte *paldata,
+-                         patch_t *patch, const int translation)
++                         patch_t *patch, const int translation, const char *name)
+ {
+     int w;
+     int h;
+@@ -281,7 +286,7 @@
+         }
+     }
+ 
+-    RB_UploadTexture(brightmap, data, TC_REPEAT, TF_NEAREST);
++    CN_UploadSign(name, brightmap, data, paldata, translation, true);
+ }
+ 
+ //
+@@ -347,7 +352,7 @@
+         }
+     }
+ 
+-    RB_UploadTexture(brightmap, data, TC_REPEAT, TF_NEAREST);
++    CN_UploadSign(texture->name, brightmap, data, paldata, 0, true);
+ }
+ 
+ //
+@@ -399,7 +404,7 @@
+         }
+     }
+ 
+-    RB_UploadTexture(rbTexture, data, TC_REPEAT, TF_NEAREST);
++    CN_UploadSign(texture->name, rbTexture, data, paldata, 0, false);
+ 
+     if(bMakeBrightmap)
+     {
+@@ -415,7 +420,8 @@
+ //
+ 
+ void RB_ReadPatchData(rbTextureData_t *texdata, byte *paldata, patch_t *patch,
+-                      const int translation, const int index, rbDataType_t type)
++                      const int translation, const int index, rbDataType_t type,
++                      const char *name)
+ {
+     int w;
+     int h;
+@@ -483,11 +489,18 @@
+ 
+     rbTexture->colorMode = TCR_RGBA;
+ 
+-    RB_UploadTexture(rbTexture, data, TC_REPEAT, TF_NEAREST);
++    if(type == RDT_SPRITEOUTLINE)
++    {
++        RB_UploadTexture(rbTexture, data, TC_REPEAT, TF_NEAREST);
++    }
++    else
++    {
++        CN_UploadSign(name, rbTexture, data, paldata, translation, false);
++    }
+ 
+     if(bMakeBrightmap)
+     {
+-        RB_CreateBrightMap1(texdata, data, paldata, patch, translation);
++        RB_CreateBrightMap1(texdata, data, paldata, patch, translation, name);
+     }
+ 
+     free(data);
+@@ -541,7 +554,7 @@
+         patch_t *patch = (patch_t*)W_CacheLumpNum(texture->patches[0].patch, PU_CACHE);
+ 
+         // texture could be masked, so walk through each column and check
+-        RB_ReadPatchData(texdata, paldata, patch, 0, index, RDT_COLUMN);
++        RB_ReadPatchData(texdata, paldata, patch, 0, index, RDT_COLUMN, texture->name);
+     }
+ 
+     return texdata;
+@@ -693,7 +706,8 @@
+     rbTexture->height = RB_RoundPowerOfTwo(rbTexture->origheight);
+ 
+     RB_ReadPatchData(texdata, paldata, patch, translation, index,
+-        outline ? RDT_SPRITEOUTLINE : RDT_SPRITE);
++        outline ? RDT_SPRITEOUTLINE : RDT_SPRITE,
++        lumpinfo[firstspritelump + index].name);
+     return texdata;
+ }
+ 
+@@ -732,7 +746,7 @@
+     rbTexture->width = RB_RoundPowerOfTwo(rbTexture->origwidth);
+     rbTexture->height = RB_RoundPowerOfTwo(rbTexture->origheight);
+ 
+-    RB_ReadPatchData(texdata, paldata, patch, 0, index, RDT_PATCH);
++    RB_ReadPatchData(texdata, paldata, patch, 0, index, RDT_PATCH, "");
+     return texdata;
+ }
+ 
 --- a/src/opengl/rb_patch.c
 +++ b/src/opengl/rb_patch.c
 @@ -28,6 +28,7 @@
@@ -601,7 +717,13 @@
  #include "hu_lib.h"
  #include "m_controls.h"
  #include "m_menu.h"
-@@ -60,7 +61,7 @@
+@@ -56,11 +57,12 @@
+ #define HU_TITLEX           0
+ 
+ // haleyjd 09/01/10: [STRIFE] 167 -> 160 to move up level name
+-#define HU_TITLEY           (160 - SHORT(hu_font[0]->height))
++// [CN] 汉字比原版字体高，上移到状态栏以外
++#define HU_TITLEY           ((CN_Enabled() ? 155 : 160) - SHORT(hu_font[0]->height))
  
  #define HU_INPUTTOGGLE      't'
  #define HU_INPUTX           HU_MSGX
@@ -610,7 +732,7 @@
  #define HU_INPUTWIDTH       64
  #define HU_INPUTHEIGHT      1
  
-@@ -265,7 +266,7 @@
+@@ -265,7 +267,7 @@
      // [STRIFE] Removed Chex Quest stuff.
  
      // dehacked substitution to get modified level name
@@ -619,7 +741,7 @@
      
      while (*s)
          HUlib_addCharToTextLine(&w_title, *(s++));
-@@ -372,6 +373,8 @@
+@@ -372,6 +374,8 @@
  
  void HU_SetNotification(char *message)
  {
@@ -628,7 +750,7 @@
      S_StartSound(NULL, sfx_yeah);
      notification_on = true;
      notification_counter = HU_MSGTIMEOUT/2;
-@@ -393,7 +396,7 @@
+@@ -393,7 +397,7 @@
          // 20141203: also not in netgames.
          if(!netgame && notification_counter <= 0) 
          {
@@ -637,7 +759,7 @@
              S_StartSound(NULL, sfx_radio);
              notification_on = true;
              notification_counter = HU_MSGTIMEOUT/2;
-@@ -454,6 +457,22 @@
+@@ -454,6 +458,22 @@
      char       *bufptr;    // ebx (in second loop)
      char        buffer[HU_MAXLINELENGTH+2];  // esp+52h
  
@@ -660,7 +782,7 @@
      // Loop 1: Total up width of prefix.
      rover1 = prefix;
      if(rover1)
-@@ -780,7 +799,7 @@
+@@ -780,7 +800,7 @@
                  // [SVE]: display pretty player name
                  char *oldName = HUlib_makePrettyPlayerName(consoleplayer);
                  DEH_snprintf(lastmessage, sizeof(lastmessage),
@@ -669,7 +791,7 @@
                  Z_Free(oldName);
  
                  // set name for local client
-@@ -850,7 +869,7 @@
+@@ -850,7 +870,7 @@
              {
                  HU_queueChatChar(i+1);
                  DEH_snprintf(lastmessage, sizeof(lastmessage),

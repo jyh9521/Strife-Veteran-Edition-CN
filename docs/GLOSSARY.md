@@ -69,5 +69,7 @@
 | Central Administration | 中央管理处 |  |
 | reclamation tank | 回收池 |  |
 | Town Hall | 镇公所 |  |
+| Norwall | 诺沃尔 | 只出现在监狱招牌上 |
+| Armory（镇上） | 护甲 | 招牌下是卖护甲的店；要塞里的 Armory 译为军械库 |
 | Sanctuary | 圣堂 |  |
 | Tavern | 酒馆 |  |

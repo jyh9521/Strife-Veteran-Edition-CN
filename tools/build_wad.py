@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import locale_data
+import signs
 
 ROOT = Path(__file__).resolve().parent.parent
 SS = 4  # 超采样倍数
@@ -139,6 +140,7 @@ def main() -> None:
     for name, (file, *spec) in FONTS.items():
         lumps.append((name, render_font(args.fonts / file, *spec, sets[name])))
         print(name, len(sets[name]), "字")
+    lumps.append(("CNSIGNS", signs.build(args.fonts)))
     write_wad(args.out, lumps)
     print(f"{args.out}: {len(strings)} 条译文，{len(subs)} 条字幕，{args.out.stat().st_size} 字节")
 
