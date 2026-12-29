@@ -40,6 +40,34 @@ class SignsTest(unittest.TestCase):
         self.assertEqual(out[0, k + 1], 6)
         self.assertEqual(out[2 * k - 1, 0], 5)
 
+        out = signs.apply(px, [(0, 1, 2, 1, -signs.clone(0, 1))], 0, 0, over * 0)
+        self.assertEqual(out[k, 0], 5)
+
+    @unittest.skipUnless((ROOT / "build/fonts" / signs.FONT).exists(), "没有字体文件")
+    def test_text_inside_frame(self):
+        # 边框内侧的范围 (x1, y1, x2, y2)，单位是原版像素；店铺招牌的 y1 是图案下沿
+        frames = {"SIGN01": (0, 0, 62, 7), "SIGN20": (0, 0, 64, 8), "SIGN15": (2, 43, 62, 64),
+                  "SWEXIT01": (3, 14, 29, 23), "SWEXIT02": (3, 14, 29, 23),
+                  "SWIRON05": (6, 65, 27, 71), "SWIRON06": (6, 65, 27, 71),
+                  "SWSIGN01": (6, 75, 27, 81), "SWSIGN02": (6, 75, 27, 81),
+                  "SWFORC04": (12, 61, 30, 65), "ROKTA0": (2, 16, 31, 20),
+                  "GODSCRN1": (4, 0, 124, 124), "GODSCRN2": (4, 0, 124, 124),
+                  "SIGN02": (0, 24, 64, 32), "SIGN05": (0, 24, 64, 32), "SIGN06": (0, 24, 64, 32),
+                  "SIGN07": (0, 24, 64, 32), "SIGN08": (0, 24, 96, 32), "SIGN09": (8, 24, 56, 32),
+                  "SIGN14": (0, 25, 64, 32)}
+        font = signs.ImageFont.truetype(str(ROOT / "build/fonts" / signs.FONT), 200)
+        font.set_variation_by_axes([700])
+        texts = {r["texture"]: r["target"].split("|") for r in ld.read_tsv("signs.tsv")}
+        for name, box in frames.items():
+            style, _, lines = signs.SIGNS[name]
+            canvas = np.zeros((128 * signs.K, 128 * signs.K), np.uint8)
+            for text, line in zip(texts[name], lines):
+                signs.draw_line(canvas, font, text, line, **signs.STYLES[style])
+            ys, xs = np.nonzero(canvas)
+            got = [v / signs.K for v in (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)]
+            self.assertTrue(got[0] >= box[0] and got[1] >= box[1] and got[2] <= box[2] and got[3] <= box[3],
+                            f"{name}: {got} 超出 {box}")
+
     def test_layout_matches_table(self):
         rows = {r["texture"]: r["target"] for r in ld.read_tsv("signs.tsv")}
         self.assertEqual(set(rows), set(signs.SIGNS))

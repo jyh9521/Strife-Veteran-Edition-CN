@@ -10,17 +10,25 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import locale_data
 
-K = 2            # 贴图放大倍数
+K = 4            # 贴图放大倍数
+BIG = 2          # 大字的点阵：每个原版像素 2 格，小字用 K 格
 # 擦除区的特殊颜色
 PLATE = 0        # 招牌底板：底色加零星杂点
 UPDOWN = -1      # 用同一列上下最近的原版像素填补
 BELOW = -2       # 只用下方的像素
+
+
+def clone(dx, dy):
+    """从偏移 (dx, dy) 处的原版像素复制。"""
+    return -((dy + 128) << 8 | dx + 128)
+
+
 FONT = "NotoSansSC-VF.ttf"
 
 # 颜色都是游戏调色板的序号，取自原图：字的颜色从上到下排列，halo 是外圈
 STYLES = {
-    "sign":    dict(ink=[223], halo=204, ring=2),
-    "burnt":   dict(ink=[63], halo=205, ring=2),
+    "sign":    dict(ink=[223], halo=204, ring=3),
+    "burnt":   dict(ink=[223], halo=217, ring=1, burnt=True),
     "cloth":   dict(ink=[71, 70, 69, 68, 67], halo=31),
     "confess": dict(ink=[224], halo=102),
     "perish":  dict(ink=[236], halo=104),
@@ -34,47 +42,51 @@ STYLES = {
 }
 
 
-def L(cx, y, h, gap=1.0, wide=1.2):
-    """一行字：中心 x、顶边 y、字高、字距、横向拉伸，单位是原版像素。"""
-    return cx, y, h, gap, wide
+def L(cx, y, h, gap=1.0, wide=1.2, grain=K):
+    """一行字：中心 x、顶边 y、字高、字距、横向拉伸，单位是原版像素；grain 是点阵密度。"""
+    return cx, y, h, gap, wide, grain
 
+
+# 店铺招牌的字大小一致；SIGN18 是 SIGN22 烧焦后的样子，字的位置相同
+SHOP = L(32, 25.25, 5.5, 8)
+TOWN_HALL = [L(32, 1.75, 7), L(32, 54.25, 7, 6)]
 
 # 贴图名: (风格, 擦除区 [(x, y, w, h, 颜色)], 各行位置)
 SIGNS = {
-    "SIGN01": ("sign", [(0, 0, 62, 8, PLATE)], [L(31, 0.25, 7.5, 5)]),
-    "SIGN02": ("sign", [(0, 24, 64, 8, PLATE)], [L(32, 24.25, 7.5, 8)]),
-    "SIGN03": ("sign", [(0, 0, 64, 8, PLATE), (0, 44, 64, 20, PLATE)], [L(32, 0.5, 8, 4), L(32, 48, 12, 3)]),
-    "SIGN04": ("sign", [(0, 0, 64, 8, PLATE), (0, 53, 64, 11, PLATE)], [L(32, 0.5, 8, 6), L(32, 53, 10, 6)]),
-    "SIGN05": ("sign", [(0, 24, 64, 8, PLATE)], [L(32, 24.25, 7.5, 8)]),
-    "SIGN06": ("sign", [(0, 24, 64, 8, PLATE)], [L(32, 24.25, 7.5, 8)]),
-    "SIGN07": ("sign", [(0, 24, 64, 8, PLATE)], [L(32, 24.25, 7.5, 8)]),
-    "SIGN08": ("sign", [(5, 24, 85, 8, PLATE)], [L(48, 24.25, 7.5, 8)]),
-    "SIGN09": ("sign", [(9, 24, 47, 8, PLATE)], [L(32, 24.25, 7.5, 3)]),
-    "SIGN10": ("sign", [(21, 16, 3, 8, PLATE), (24, 15, 40, 9, PLATE), (0, 24, 64, 8, PLATE)], [L(44, 3, 12, 3), L(44, 17, 12, 3)]),
-    "SIGN11": ("sign", [(17, 19, 7, 13, PLATE), (24, 9, 40, 23, PLATE)], [L(44, 9, 14, 3)]),
-    "SIGN14": ("sign", [(0, 25, 64, 7, PLATE)], [L(32, 25, 6.5, 4)]),
-    "SIGN15": ("sign", [(2, 43, 60, 21, PLATE)], [L(32, 43.5, 9.5, 5), L(32, 53.75, 9.5, 2)]),
-    "SIGN16": ("sign", [(0, 42, 64, 22, PLATE)], [L(32, 44.5, 9, 1, 1.05)]),  # 关卡里下半截被墙挡住
-    "SIGN17": ("sign", [(0, 38, 64, 21, PLATE)], [L(32, 41, 14, 3)]),
-    "SIGN18": ("burnt", [(9, 0, 44, 7, BELOW), (17, 51, 33, 11, BELOW)], [L(32, 0.5, 9), L(32, 52, 10, 6)]),
-    "SIGN19": ("sign", [(14, 1, 67, 9, PLATE), (14, 52, 67, 10, PLATE)], [L(48, 1.5, 9, 8), L(48, 52.5, 9, 8)]),
-    "SIGN20": ("sign", [(0, 0, 64, 8, PLATE)], [L(32, 0.25, 7.5, 10)]),
-    "SIGN21": ("sign", [(6, 41, 52, 10, PLATE)], [L(32, 41, 13, 6)]),
-    "SIGN22": ("sign", [(10, 0, 44, 8, PLATE), (13, 54, 38, 9, PLATE)], [L(32, 0.5, 9), L(32, 52.5, 10, 6)]),
-    "SIGN23": ("sign", [(0, 27, 64, 9, PLATE)], [L(32, 26.5, 10, 8)]),
-    "SIGN24": ("sign", [(0, 52, 64, 9, PLATE)], [L(32, 51.5, 11, 4)]),
-    "BANR10": ("cloth", [(26, 101, 72, 5, UPDOWN)], [L(62, 100, 10, 10)]),
-    "GODSCRN1": ("confess", [(4, 115, 120, 7, UPDOWN)], [L(64, 114, 10, 2)]),
-    "GODSCRN2": ("perish", [(4, 115, 120, 7, UPDOWN)], [L(64, 114, 10, 2)]),
-    "SWEXIT01": ("exit", [(3, 14, 26, 9, 109)], [L(16, 14.25, 8.5, 2.5)]),
-    "SWEXIT02": ("exitlit", [(3, 14, 26, 9, 90)], [L(16, 14.25, 8.5, 2.5)]),
-    "SWIRON05": ("locked", [(6, 66, 20, 4, 73), (6, 65, 20, 1, 75), (6, 70, 20, 1, 74)], [L(16, 65.25, 5.5, 2)]),
-    "SWIRON06": ("open", [(6, 65, 20, 6, 109)], [L(16, 65.25, 5.5, 2)]),
-    "SWSIGN01": ("locked", [(6, 76, 20, 4, 73), (6, 75, 20, 1, 75), (6, 80, 20, 1, 74)], [L(16, 75.25, 5.5, 2)]),
-    "SWSIGN02": ("open", [(6, 75, 20, 6, 109)], [L(16, 75.25, 5.5, 2)]),
-    "SWFORC04": ("valid", [(12, 60, 18, 6, 245)], [L(21, 60.25, 5.5, 2)]),
-    "ROKTA0": ("rocket", [(2, 17, 28, 3, 210)], [L(16, 16.25, 5, 3)]),
-    "BBOXA0": ("ammo", [(2, 11, 20, 5, 54)], [L(12, 10.5, 5.5, 2)]),
+    "SIGN01": ("sign", [(0, 0, 62, 7, PLATE)], [L(31, 0.75, 5.5, 5)]),
+    "SIGN02": ("sign", [(0, 24, 64, 8, PLATE)], [SHOP]),
+    "SIGN03": ("sign", [(0, 0, 64, 10, PLATE), (0, 44, 64, 20, PLATE)], [L(32, 2, 7.5, 4), L(32, 48, 12, 3, grain=BIG)]),
+    "SIGN04": ("sign", [(0, 0, 64, 9, PLATE), (0, 53, 64, 11, PLATE)], [L(32, 1.75, 6.75, 6), L(32, 53, 10, 6, grain=BIG)]),
+    "SIGN05": ("sign", [(0, 24, 64, 8, PLATE)], [SHOP]),
+    "SIGN06": ("sign", [(0, 24, 64, 8, PLATE)], [SHOP]),
+    "SIGN07": ("sign", [(0, 24, 64, 8, PLATE)], [SHOP]),
+    "SIGN08": ("sign", [(5, 25, 85, 7, PLATE)], [L(48, *SHOP[1:])]),
+    "SIGN09": ("sign", [(9, 24, 47, 8, PLATE)], [L(32, 25.25, 5.5, 4)]),
+    "SIGN10": ("sign", [(21, 16, 3, 8, PLATE), (24, 15, 40, 9, PLATE), (0, 24, 64, 8, PLATE)], [L(44, 3, 12, 3, grain=BIG), L(44, 17, 12, 3, grain=BIG)]),
+    "SIGN11": ("sign", [(17, 19, 7, 13, PLATE), (24, 9, 40, 23, PLATE)], [L(44, 9, 14, 3, grain=BIG)]),
+    "SIGN14": ("sign", [(0, 25, 64, 7, PLATE)], [L(32, 25.75, 5.5, 5)]),
+    "SIGN15": ("sign", [(2, 43, 60, 21, PLATE)], [L(32, 45, 7.5, 5), L(32, 54.5, 7.5, 2)]),
+    "SIGN16": ("sign", [(0, 42, 64, 22, PLATE)], [L(32, 45.5, 7.5, 1, 1.05)]),  # 关卡里下半截被墙挡住
+    "SIGN17": ("sign", [(0, 38, 64, 21, PLATE)], [L(32, 41, 14, 3, grain=BIG)]),
+    "SIGN18": ("burnt", [(13, 0, 12, 7, clone(-13, 0)), (25, 0, 12, 7, clone(27, 14)), (37, 53, 13, 9, clone(-37, -53))], TOWN_HALL),
+    "SIGN19": ("sign", [(14, 1, 67, 9, PLATE), (14, 52, 67, 10, PLATE)], [L(48, 1.5, 9, 8, grain=BIG), L(48, 52.5, 9, 8, grain=BIG)]),
+    "SIGN20": ("sign", [(0, 0, 64, 8, PLATE)], [L(32, 1, 5.5, 8)]),
+    "SIGN21": ("sign", [(6, 41, 52, 10, PLATE)], [L(32, 41, 13, 6, grain=BIG)]),
+    "SIGN22": ("sign", [(10, 0, 44, 8, PLATE), (13, 54, 38, 9, PLATE)], TOWN_HALL),
+    "SIGN23": ("sign", [(0, 27, 64, 9, PLATE)], [L(32, 28.25, 7, 8)]),
+    "SIGN24": ("sign", [(0, 52, 64, 9, PLATE)], [L(32, 51.5, 11, 4, grain=BIG)]),
+    "BANR10": ("cloth", [(26, 101, 72, 5, UPDOWN)], [L(62, 100, 10, 10, grain=BIG)]),
+    "GODSCRN1": ("confess", [(4, 115, 120, 7, UPDOWN)], [L(64, 115.25, 6.5, 2)]),
+    "GODSCRN2": ("perish", [(4, 115, 120, 7, UPDOWN)], [L(64, 115.25, 6.5, 2)]),
+    "SWEXIT01": ("exit", [(3, 14, 26, 9, 109)], [L(16, 15.25, 6.5, 3)]),
+    "SWEXIT02": ("exitlit", [(3, 14, 26, 9, 90)], [L(16, 15.25, 6.5, 3)]),
+    "SWIRON05": ("locked", [(6, 66, 20, 4, 73), (6, 65, 20, 1, 75), (6, 70, 20, 1, 74)], [L(16, 65.75, 4.5, 2)]),
+    "SWIRON06": ("open", [(6, 65, 20, 6, 109)], [L(16, 65.75, 4.5, 2)]),
+    "SWSIGN01": ("locked", [(6, 76, 20, 4, 73), (6, 75, 20, 1, 75), (6, 80, 20, 1, 74)], [L(16, 75.75, 4.5, 2)]),
+    "SWSIGN02": ("open", [(6, 75, 20, 6, 109)], [L(16, 75.75, 4.5, 2)]),
+    "SWFORC04": ("valid", [(12, 61, 18, 4, 245)], [L(21, 61.25, 3.5, 2)]),
+    "ROKTA0": ("rocket", [(2, 17, 28, 3, 210)], [L(16, 16.25, 3.5, 3)]),
+    "BBOXA0": ("ammo", [(2, 11, 20, 5, 54)], [L(12, 10.5, 5.5, 2, grain=BIG)]),
 }
 
 
@@ -84,9 +96,21 @@ def cross(a: np.ndarray) -> np.ndarray:
     return np.max([p[1:-1, 1:-1], p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]], axis=0)
 
 
-def draw_line(canvas: np.ndarray, font, text: str, line: tuple, ink: list, halo, ring: int = 1) -> None:
-    cx, y, h, gap, wide = line
-    H = round(h * K)
+def draw_line(canvas: np.ndarray, font, text: str, line: tuple, ink: list, halo, ring: int = 1,
+              burnt: bool = False) -> None:
+    cx, y, h, gap, wide, k = line
+    if k != K:  # 粗点阵先单独画，再放大贴上
+        part = np.zeros((canvas.shape[0] * k // K, canvas.shape[1] * k // K), np.uint8)
+        paint(part, font, text, line, ink, halo, max(1, ring * k // K + (ring * k % K > 0)), burnt)
+        part = part.repeat(K // k, 0).repeat(K // k, 1)
+        canvas[part > 0] = part[part > 0]
+    else:
+        paint(canvas, font, text, line, ink, halo, ring, burnt)
+
+
+def paint(canvas: np.ndarray, font, text: str, line: tuple, ink: list, halo, ring: int, burnt: bool) -> None:
+    cx, y, h, gap, wide, k = line
+    H = round(h * k)
     cells = []
     for ch in text:
         im = Image.new("L", (400, 400), 0)
@@ -97,15 +121,19 @@ def draw_line(canvas: np.ndarray, font, text: str, line: tuple, ink: list, halo,
         box = (100 + w * .03, 300 - 200 * .85, 100 + w * .97, 300 + 200 * .09)
         size = (max(1, round(H * wide * (w / 200 if full else w / 200))), H)
         cells.append(np.asarray(im.resize(size, Image.BOX, box=box)) >= 120)
-    step = round(gap * K)
+    step = round(gap * k)
     total = sum(c.shape[1] for c in cells) + step * (len(cells) - 1)
-    x, top = round(cx * K - total / 2), round(y * K)
+    x, top = round(cx * k - total / 2), round(y * k)
     mask = np.zeros(canvas.shape, bool)
     for c in cells:
         x1, x2 = max(x, 0), min(x + c.shape[1], canvas.shape[1])
         y2 = min(top + H, canvas.shape[0])
         mask[top:y2, x1:x2] |= c[:y2 - top, x1 - x:x2 - x]
         x += c.shape[1] + step
+    if burnt:  # 烧掉零碎的笔画
+        noise = Image.fromarray(np.random.RandomState(7).randint(0, 256, canvas.shape, np.uint8))
+        noise = np.asarray(noise.filter(ImageFilter.GaussianBlur(1.2)))
+        mask &= noise > np.percentile(noise, 14)
     if halo is not None:
         # 圆角外圈
         grow = Image.fromarray(mask.astype(np.uint8) * 255)
@@ -174,6 +202,10 @@ def apply(pixels: np.ndarray, erase: list, x: int, y: int, a: np.ndarray) -> np.
     """与 cn_signs.c 相同的叠加，用来预览和测试。pixels 是调色板序号，-1 表示透明。"""
     src = pixels.copy()
     for ex, ey, ew, eh, mode in erase:
+        if mode >= 256:
+            dx, dy = (mode & 255) - 128, (mode >> 8) - 128
+            src[ey:ey + eh, ex:ex + ew] = pixels[ey + dy:ey + dy + eh, ex + dx:ex + dx + ew]
+            continue
         for j in range(eh):
             up = mode == -UPDOWN and j < eh // 2
             src[ey + j, ex:ex + ew] = pixels[ey - 1 if up else ey + eh, ex:ex + ew]
