@@ -40,8 +40,6 @@ class SignsTest(unittest.TestCase):
         self.assertEqual(out[0, k + 1], 6)
         self.assertEqual(out[2 * k - 1, 0], 5)
 
-        out = signs.apply(px, [(0, 1, 2, 1, -signs.clone(0, 1))], 0, 0, over * 0)
-        self.assertEqual(out[k, 0], 5)
 
     @unittest.skipUnless((ROOT / "build/fonts" / signs.FONT).exists(), "没有字体文件")
     def test_text_inside_frame(self):
@@ -54,7 +52,7 @@ class SignsTest(unittest.TestCase):
                   "GODSCRN1": (4, 0, 124, 124), "GODSCRN2": (4, 0, 124, 124),
                   "SIGN02": (0, 24, 64, 32), "SIGN05": (0, 24, 64, 32), "SIGN06": (0, 24, 64, 32),
                   "SIGN07": (0, 24, 64, 32), "SIGN08": (0, 24, 96, 32), "SIGN09": (8, 24, 56, 32),
-                  "SIGN14": (0, 25, 64, 32)}
+                  "SIGN14": (0, 25, 64, 32), "BBOXA0": (1, 10, 23, 16)}
         font = signs.ImageFont.truetype(str(ROOT / "build/fonts" / signs.FONT), 200)
         font.set_variation_by_axes([700])
         texts = {r["texture"]: r["target"].split("|") for r in ld.read_tsv("signs.tsv")}

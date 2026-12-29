@@ -16,19 +16,12 @@ BIG = 2          # 大字的点阵：每个原版像素 2 格，小字用 K 格
 PLATE = 0        # 招牌底板：底色加零星杂点
 UPDOWN = -1      # 用同一列上下最近的原版像素填补
 BELOW = -2       # 只用下方的像素
-
-
-def clone(dx, dy):
-    """从偏移 (dx, dy) 处的原版像素复制。"""
-    return -((dy + 128) << 8 | dx + 128)
-
-
 FONT = "NotoSansSC-VF.ttf"
 
 # 颜色都是游戏调色板的序号，取自原图：字的颜色从上到下排列，halo 是外圈
 STYLES = {
     "sign":    dict(ink=[223], halo=204, ring=3),
-    "burnt":   dict(ink=[223], halo=217, ring=1, burnt=True),
+    "burnt":   dict(ink=[223], halo=204, ring=3),
     "cloth":   dict(ink=[71, 70, 69, 68, 67], halo=31),
     "confess": dict(ink=[224], halo=102),
     "perish":  dict(ink=[236], halo=104),
@@ -68,7 +61,7 @@ SIGNS = {
     "SIGN15": ("sign", [(2, 43, 60, 21, PLATE)], [L(32, 45, 7.5, 5), L(32, 54.5, 7.5, 2)]),
     "SIGN16": ("sign", [(0, 42, 64, 22, PLATE)], [L(32, 45.5, 7.5, 1, 1.05)]),  # 关卡里下半截被墙挡住
     "SIGN17": ("sign", [(0, 38, 64, 21, PLATE)], [L(32, 41, 14, 3, grain=BIG)]),
-    "SIGN18": ("burnt", [(13, 0, 12, 7, clone(-13, 0)), (25, 0, 12, 7, clone(27, 14)), (37, 53, 13, 9, clone(-37, -53))], TOWN_HALL),
+    "SIGN18": ("burnt", [(13, 0, 24, 7, PLATE), (19, 53, 31, 9, PLATE)], TOWN_HALL),
     "SIGN19": ("sign", [(14, 1, 67, 9, PLATE), (14, 52, 67, 10, PLATE)], [L(48, 1.5, 9, 8, grain=BIG), L(48, 52.5, 9, 8, grain=BIG)]),
     "SIGN20": ("sign", [(0, 0, 64, 8, PLATE)], [L(32, 1, 5.5, 8)]),
     "SIGN21": ("sign", [(6, 41, 52, 10, PLATE)], [L(32, 41, 13, 6, grain=BIG)]),
@@ -86,7 +79,7 @@ SIGNS = {
     "SWSIGN02": ("open", [(6, 75, 20, 6, 109)], [L(16, 75.75, 4.5, 2)]),
     "SWFORC04": ("valid", [(12, 61, 18, 4, 245)], [L(21, 61.25, 3.5, 2)]),
     "ROKTA0": ("rocket", [(2, 17, 28, 3, 210)], [L(16, 16.25, 3.5, 3)]),
-    "BBOXA0": ("ammo", [(2, 11, 20, 5, 54)], [L(12, 10.5, 5.5, 2, grain=BIG)]),
+    "BBOXA0": ("ammo", [(2, 11, 20, 5, 54)], [L(12, 11, 4, 3)]),
 }
 
 
@@ -96,19 +89,18 @@ def cross(a: np.ndarray) -> np.ndarray:
     return np.max([p[1:-1, 1:-1], p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]], axis=0)
 
 
-def draw_line(canvas: np.ndarray, font, text: str, line: tuple, ink: list, halo, ring: int = 1,
-              burnt: bool = False) -> None:
+def draw_line(canvas: np.ndarray, font, text: str, line: tuple, ink: list, halo, ring: int = 1) -> None:
     cx, y, h, gap, wide, k = line
     if k != K:  # 粗点阵先单独画，再放大贴上
         part = np.zeros((canvas.shape[0] * k // K, canvas.shape[1] * k // K), np.uint8)
-        paint(part, font, text, line, ink, halo, max(1, ring * k // K + (ring * k % K > 0)), burnt)
+        paint(part, font, text, line, ink, halo, max(1, ring * k // K + (ring * k % K > 0)))
         part = part.repeat(K // k, 0).repeat(K // k, 1)
         canvas[part > 0] = part[part > 0]
     else:
-        paint(canvas, font, text, line, ink, halo, ring, burnt)
+        paint(canvas, font, text, line, ink, halo, ring)
 
 
-def paint(canvas: np.ndarray, font, text: str, line: tuple, ink: list, halo, ring: int, burnt: bool) -> None:
+def paint(canvas: np.ndarray, font, text: str, line: tuple, ink: list, halo, ring: int) -> None:
     cx, y, h, gap, wide, k = line
     H = round(h * k)
     cells = []
@@ -130,10 +122,6 @@ def paint(canvas: np.ndarray, font, text: str, line: tuple, ink: list, halo, rin
         y2 = min(top + H, canvas.shape[0])
         mask[top:y2, x1:x2] |= c[:y2 - top, x1 - x:x2 - x]
         x += c.shape[1] + step
-    if burnt:  # 烧掉零碎的笔画
-        noise = Image.fromarray(np.random.RandomState(7).randint(0, 256, canvas.shape, np.uint8))
-        noise = np.asarray(noise.filter(ImageFilter.GaussianBlur(1.2)))
-        mask &= noise > np.percentile(noise, 14)
     if halo is not None:
         # 圆角外圈
         grow = Image.fromarray(mask.astype(np.uint8) * 255)
@@ -143,6 +131,22 @@ def paint(canvas: np.ndarray, font, text: str, line: tuple, ink: list, halo, rin
         canvas[grow > 0] = halo
     rows = np.clip((np.arange(canvas.shape[0]) - top) * len(ink) // H, 0, len(ink) - 1)
     canvas[mask] = np.asarray(ink)[np.broadcast_to(rows[:, None], mask.shape)[mask]]
+
+
+# 烧焦招牌上的焦痕：(x, y, w, h, 各控制点 (x, 深浅))，深浅 0 是没烧到，1 是全黑
+SCORCH = {"SIGN18": [(13, 0, 26, 11, [(13, .15), (24, .24), (28, .38), (31, .8), (34, 1), (37, 1.1)]),
+                     (17, 51, 33, 13, [(17, 1.1), (21, 1), (25, .82), (30, .85), (35, .85), (38, .5), (41, .25), (50, .18)])]}
+
+
+def scorch(canvas: np.ndarray, x: int, y: int, w: int, h: int, stops: list) -> None:
+    """在写好的字上面盖一层焦痕，只会变暗。每格是一个原版像素，和原图的焦痕一样粗。"""
+    noise = Image.fromarray(np.random.RandomState(4).randint(0, 256, (h + 8, w + 8), np.uint8))
+    noise = np.asarray(noise.filter(ImageFilter.GaussianBlur(1)), float)[4:-4, 4:-4]
+    noise = (noise - noise.mean()) / noise.std()
+    depth = np.interp(np.arange(w) + x, [p for p, _ in stops], [d for _, d in stops])[None] + noise * .16
+    burn = np.clip(199 + depth * 24, 0, 223).astype(np.uint8).repeat(K, 0).repeat(K, 1)
+    part = canvas[y * K:(y + h) * K, x * K:(x + w) * K]
+    part[part > 0] = np.maximum(part, burn)[part > 0]
 
 
 def overlays(fonts):
@@ -176,6 +180,8 @@ def overlays(fonts):
             raise ValueError(f"{name}: 译文有 {len(texts[name])} 行，布局是 {len(lines)} 行")
         for text, line in zip(texts[name], lines):
             draw_line(canvas, font, text, line, **STYLES[style])
+        for area in SCORCH.get(name, []):
+            scorch(canvas, *area)
         ys, xs = np.nonzero(canvas)
         # 对齐到原版像素
         x1, y1 = xs.min() // K, ys.min() // K
@@ -202,10 +208,6 @@ def apply(pixels: np.ndarray, erase: list, x: int, y: int, a: np.ndarray) -> np.
     """与 cn_signs.c 相同的叠加，用来预览和测试。pixels 是调色板序号，-1 表示透明。"""
     src = pixels.copy()
     for ex, ey, ew, eh, mode in erase:
-        if mode >= 256:
-            dx, dy = (mode & 255) - 128, (mode >> 8) - 128
-            src[ey:ey + eh, ex:ex + ew] = pixels[ey + dy:ey + dy + eh, ex + dx:ex + dx + ew]
-            continue
         for j in range(eh):
             up = mode == -UPDOWN and j < eh // 2
             src[ey + j, ex:ex + ew] = pixels[ey - 1 if up else ey + eh, ex:ex + ew]

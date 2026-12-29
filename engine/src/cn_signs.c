@@ -41,7 +41,6 @@ typedef struct
 
 // 填补方式，对应 tools/signs.py 的 UPDOWN 和 BELOW
 #define ERASE_UPDOWN    1
-#define ERASE_CLONE     256     // 起，低字节是 dx + 128，高字节是 dy + 128
 
 static const cnsign_t *CN_FindSign(const cnsigns_t *file, const char *name)
 {
@@ -88,7 +87,7 @@ void CN_UploadSign(const char *name, rbTexture_t *rbTexture, byte *data, byte *p
             out[y * w * k + x] = src[y / k * w + x / k];
     }
 
-    // 用同一列上方或下方的像素，或别处的一块像素盖住英文
+    // 用同一列上方或下方的像素盖住英文
     for(i = 0; i < sign->numerase; i++, rect += 5)
     {
         for(y = 0; y < rect[3] * k; y++)
@@ -96,16 +95,9 @@ void CN_UploadSign(const char *name, rbTexture_t *rbTexture, byte *data, byte *p
             boolean up = rect[4] == ERASE_UPDOWN && y / k < rect[3] / 2;
             int     from = up ? rect[1] - 1 : rect[1] + rect[3];
 
-            int     dx = 0;
-
-            if(rect[4] >= ERASE_CLONE)
-            {
-                from = rect[1] + y / k + (rect[4] >> 8) - 128;
-                dx = (rect[4] & 255) - 128;
-            }
 
             for(x = rect[0] * k; x < (rect[0] + rect[2]) * k; x++)
-                out[(rect[1] * k + y) * w * k + x] = src[from * w + x / k + dx];
+                out[(rect[1] * k + y) * w * k + x] = src[from * w + x / k];
         }
     }
 
