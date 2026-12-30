@@ -33,6 +33,9 @@ HOOKS = [
      "        { extern void HL_Span(int, int, int, int, const char *, int);\n"
      "          HL_Span(lx, y * CN_SCALE + ofs, CN_SpanWidth(s, len, font), font->em, s, len); }\n"
      "        CN_DrawSpan(lx, y * CN_SCALE + ofs, s, len, def);\n"),
+    # 缺字时一并记下正在处理的整句
+    ("cn_text.c", "int CN_LineBreak(const char *s, cnstyle_t style, int maxwidth, int *next)\n{\n",
+     "extern const char *hl_text;\nint CN_LineBreak(const char *s, cnstyle_t style, int maxwidth, int *next)\n{\n    hl_text = s;\n"),
     ("i_system.c", "    // Shutdown. Here might be other errors.\n",
      "    { FILE *f = fopen(\"error.txt\", \"a\"); if(f) { fputs(msgbuf, f); fclose(f); } }\n"),
     ("i_system.c", "exit_gui_popup = !M_ParmExists(\"-nogui\");", "exit_gui_popup = false;"),

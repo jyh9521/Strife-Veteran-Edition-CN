@@ -67,7 +67,7 @@ SCRIPT02/12/choice2/yes	e7a7a847eed95fe4	给你。
 SCRIPT02/12/choice2/no	feb34c4003ce23ba	要不下次再说？
 SCRIPT02/12/choice3	922ac9d63aa8ba23	金属护甲
 SCRIPT02/12/choice3/yes	67198be701d367af	祝你穿着它平平安安。
-SCRIPT02/12/choice3/no	587823985322a61a	等你买得起东西再来吧，乡巴佬！
+SCRIPT02/12/choice3/no	587823985322a61a	等你买得起东西再来吧，没教养的家伙！
 SCRIPT02/14/name	0715a335defe9a09	医生
 SCRIPT02/14/text	43389d5d5f0df93e	需要什么帮助？
 SCRIPT02/14/choice1	5b7d77e71acef3af	急救贴
@@ -269,7 +269,7 @@ SCRIPT03/19/choice2	a936f26f2481b2f9	植入体升级？
 SCRIPT03/19/choice2/yes	8cdc1ed6c4736e2a	好主意，再小心也不为过。
 SCRIPT03/19/choice2/no	cbb03db34d4b7aca	快做好了，还差一点。
 SCRIPT03/20/text	72a3a14358f5a381	好，差不多全都调好了，只剩几个问题要解决。你还需要什么吗？
-SCRIPT03/20/choice1/yes	dba81ed31ab730b8	你这是干什么去了？和十字军正面对撞？
+SCRIPT03/20/choice1/yes	dba81ed31ab730b8	你这是干什么去了？跟十字军单挑？
 SCRIPT03/20/choice2	0a10c9db0862e355	植入体升级？
 SCRIPT03/20/choice2/yes	04f889ec680e0281	这样应该就行了。
 SCRIPT03/20/choice2/no	b9e9092993f607cf	我先再做些测试。
@@ -316,7 +316,7 @@ SCRIPT04/4/text	54950347e9294cf6	进去吧。
 SCRIPT04/4/choice1	0b919475ffed0c3d	你知道他在哪儿吗？
 SCRIPT04/4/choice1/no	61caaaa0363de1db	不行，你没有我要的东西。
 SCRIPT04/5/text	b9e1ad346ace4b62	谁在哪儿我都不知道。我只管看住这个老鼠笼。
-SCRIPT04/6/text	f01cd64eb54548be	你真是个让人不快的干扰。
+SCRIPT04/6/text	f01cd64eb54548be	你在这儿碍事，真讨厌。
 SCRIPT04/7/name	48c6a8b91e1e9c00	反应堆守卫
 SCRIPT04/7/text	4f7e3262ab09085c	走开，不然就尝尝子弹。
 SCRIPT04/8/text	42c0a19b47dc16a6	把证件从这里递过来，才能进去。
@@ -898,7 +898,7 @@ SCRIPT33/9/text	038a8e4a03e2a601	到此为止，朋友，我肚子里没货了�
 SCRIPT33/10/text	ce5191f627d8c491	想买新玩意儿可不容易……尤其是身无分文的时候。替我跑个腿，你赚的钱这辈子都花不完。我会让你成为有钱人。
 SCRIPT33/10/choice1	451c7bcc3138b9f9	反正我也没别的事。
 SCRIPT33/10/choice1/no	a87df727df983b31	不行，你没有我要的东西。
-SCRIPT33/10/choice2/yes	8f09125c04a3732f	没人能从我面前就这么走掉！
+SCRIPT33/10/choice2/yes	8f09125c04a3732f	谁也别想就这么从我面前走掉！
 SCRIPT33/11/text	5639e493058fd431	明智的选择。河边那座教团圣堂，私底下是他们的刑讯室。里面藏着一只金圣杯。你把它偷出来，到酒馆找我，就等着领赏吧。
 SCRIPT33/11/choice2	195edc92cff920d8	让我想想。
 SCRIPT33/11/choice2/yes	e3b19a9c02bf8a1a	抱歉，没有第二次机会。守卫，杀了他！

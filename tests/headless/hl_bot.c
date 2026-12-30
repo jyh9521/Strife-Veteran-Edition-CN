@@ -135,13 +135,17 @@ void HL_Miss(const char *s)
         Log("MISS\t%d\t%s", gamemap, buf);
 }
 
+const char *hl_text; // 最近一次排版的文字
+
 void HL_NoGlyph(unsigned int code)
 {
-    char buf[16];
+    char buf[16], line[400];
 
     sprintf(buf, "U+%04X", code);
-    if(!Seen("GLYPH", buf))
-        Log("GLYPH\t%s", buf);
+    if(Seen("GLYPH", buf))
+        return;
+    OneLine(line, hl_text ? hl_text : "", sizeof(line));
+    Log("GLYPH\t%d\t%s %s", gamemap, buf, line);
 }
 
 typedef struct { int x1, y1, x2, y2; char s[96]; } span_t;

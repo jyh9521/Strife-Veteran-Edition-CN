@@ -43,11 +43,12 @@ def run(job):
     shutil.copyfile(OUT / "strife-ve.exe", d / "strife-ve.exe")
     shutil.copyfile(ROOT / "build/strife-cn.wad", d / "strife-cn.wad")
     (d / "chocolate-strife.cfg").write_text(CFG.format(w=800, h=600, gl=int(gl), hud=int(gl)))
-    env = dict(os.environ, SDL_AUDIODRIVER="dummy")  # 不出声；窗口是隐藏的
+    env = dict(os.environ, SDL_AUDIODRIVER="dummy")  # 窗口是隐藏的
+    # 系统 MIDI 不经过 SDL 的声音驱动，dummy 静不了音，必须加 -nosound
     t = time.time()
     with open(d / "out.txt", "wb") as o:
         try:
-            rc = subprocess.run([d / "strife-ve.exe", "-nograph", "-warp", "2", "-nogui", "-hl", *args],
+            rc = subprocess.run([d / "strife-ve.exe", "-nograph", "-warp", "2", "-nogui", "-nosound", "-hl", *args],
                                 cwd=d, env=env, stdout=o, stderr=o, timeout=limit,
                                 creationflags=subprocess.CREATE_NO_WINDOW).returncode
         except subprocess.TimeoutExpired:
