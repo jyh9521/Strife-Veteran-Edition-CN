@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import locale_data
+import logo
 import signs
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -141,6 +142,7 @@ def main() -> None:
         lumps.append((name, render_font(args.fonts / file, *spec, sets[name])))
         print(name, len(sets[name]), "字")
     lumps.append(("CNSIGNS", signs.build(args.fonts)))
+    lumps.append(("CNLOGO", logo.build(args.fonts)))
     write_wad(args.out, lumps)
     print(f"{args.out}: {len(strings)} 条译文，{len(subs)} 条字幕，{args.out.stat().st_size} 字节")
 

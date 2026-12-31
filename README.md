@@ -27,7 +27,8 @@ python tools/install.py --game "<游戏目录>" --restore
 | 过场旁白、结局和黑鸟的无线电语音 | 英文配音，加中文字幕，184 段 |
 | 菜单标题、帮助页、状态弹窗里的图片文字 | 运行时改用中文字体绘制 |
 | 场景里的招牌、横幅、门锁屏幕和弹药箱 | 34 张贴图，在内存中改写成中文，只在“高画质”渲染下生效 |
-| 标题画面标志、制作人员名单、GPL 许可文本、键名 | 保留英文 |
+| 标题画面和主菜单的 LOGO | 按原 LOGO 的风格重画成中文，在内存中替换 |
+| 制作公司标志、版权信息、制作人员名单、GPL 许可文本、键名 | 保留英文 |
 
 无线电语音没有官方文本，字幕按听写的英文翻译，个别词句可能有出入。
 
@@ -40,7 +41,7 @@ python tools/install.py --game "<游戏目录>" --restore
 - Python 3.12 或更新版本
 - Visual Studio 的 C++ 生成工具（x86）
 - [SDL2 开发包](https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10)（`SDL2-devel-2.32.10-VC.zip`）
-- 放在 `build/fonts/` 的 `NotoSansSC-VF.ttf`（[思源黑体](https://github.com/google/fonts/tree/main/ofl/notosanssc)）
+- 放在 `build/fonts/` 的 `NotoSansSC-VF.ttf`（[思源黑体](https://github.com/google/fonts/tree/main/ofl/notosanssc)）和 `NotoSerifSC-VF.ttf`（[思源宋体](https://github.com/google/fonts/tree/main/ofl/notoserifsc)）
 
 在仓库根目录执行，尖括号里的内容换成实际路径：
 
@@ -73,5 +74,5 @@ python tests/headless/run.py --game "<游戏目录>"
 
 - `engine/` 是对 Strife: Veteran Edition 源码的改动，使用 [GPL v2](engine/COPYING.txt)。原版源码来自 Night Dive Studios 和 Chocolate Doom 的贡献者。
 - 其他代码使用 [MIT 许可](LICENSE)，译文使用 [CC BY-SA 4.0](LICENSE-translations.md)。
-- 中文字形来自思源黑体，使用 SIL Open Font License 1.1。
+- 中文字形来自思源黑体，LOGO 里的“老兵版”来自思源宋体，都使用 SIL Open Font License 1.1。
 - 游戏及其素材的权利归原权利人所有。

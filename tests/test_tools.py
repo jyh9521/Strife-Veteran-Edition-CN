@@ -1,4 +1,5 @@
 import hashlib
+import struct
 import sys
 import tempfile
 import unittest
@@ -11,6 +12,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 import check_text  # noqa: E402
 import install  # noqa: E402
 import locale_data as ld  # noqa: E402
+import logo  # noqa: E402
 import signs  # noqa: E402
 
 
@@ -71,6 +73,21 @@ class SignsTest(unittest.TestCase):
         self.assertEqual(set(rows), set(signs.SIGNS))
         for name, target in rows.items():
             self.assertEqual(len(target.split("|")), len(signs.SIGNS[name][2]), name)
+
+
+class LogoTest(unittest.TestCase):
+    @unittest.skipUnless((ROOT / "build/fonts" / logo.FONT).exists(), "没有字体文件")
+    def test_pack(self):
+        data = logo.build(ROOT / "build/fonts")
+        self.assertEqual(struct.unpack_from("<4si", data), (b"CNLG", 2))
+        end = 0
+        for i, width in enumerate((320, 155)):
+            _, x, y, w, h, _, areas, first, pixels = struct.unpack_from("<8s6hII", data, 8 + 28 * i)
+            # 在原图范围内，引擎才会替换
+            self.assertTrue(width // 2 + x >= 0 and width // 2 + x + w <= width and y >= 0)
+            self.assertEqual(pixels, first + 8 * areas)
+            end = pixels + 4 * w * h
+        self.assertEqual(end, len(data))
 
 
 class InstallTest(unittest.TestCase):

@@ -1642,3 +1642,47 @@
      for(rover = str; *rover; rover++)
      {
          if(*rover == '\n')
+--- a/src/w_wad.c
++++ b/src/w_wad.c
+@@ -36,6 +36,7 @@
+ #include "z_zone.h"
+ 
+ #include "w_wad.h"
++#include "cn_text.h"
+ 
+ typedef struct
+ {
+@@ -355,6 +356,12 @@ void *W_CacheLumpNum(int lumpnum, int tag)
+ 
+     lump = &lumpinfo[lumpnum];
+ 
++    // [CN]
++    if ((result = CN_LogoLump(lumpnum)) != NULL)
++    {
++        return result;
++    }
++
+     // Get the pointer to return.  If the lump is in a memory-mapped
+     // file, we can just return a pointer to within the memory-mapped
+     // region.  If the lump is in an ordinary file, we may already
+@@ -377,8 +384,10 @@ void *W_CacheLumpNum(int lumpnum, int tag)
+     {
+         // Not yet loaded, so load it now
+ 
+-        lump->cache = Z_Malloc(W_LumpLength(lumpnum), tag, &lump->cache);
++        lump->cache = Z_Malloc(W_LumpLength(lumpnum) + 1, tag, &lump->cache);
+ 	W_ReadLump (lumpnum, lump->cache);
++        // [CN] some LOG lumps have no terminator
++        ((byte *)lump->cache)[W_LumpLength(lumpnum)] = 0;
+         result = lump->cache;
+     }
+ 	
+@@ -420,7 +429,7 @@ void W_ReleaseLumpNum(int lumpnum)
+     {
+         // Memory-mapped file, so nothing needs to be done here.
+     }
+-    else
++    else if (lump->cache != NULL)
+     {
+         Z_ChangeTag(lump->cache, PU_CACHE);
+     }

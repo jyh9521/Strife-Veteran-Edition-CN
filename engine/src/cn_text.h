@@ -77,6 +77,9 @@ void CN_CoverBlock(int x, int y, int w, int h);
 unsigned int *CN_LayerPixels(int *y1, int *y2);
 void CN_LayerClear(void);
 
+// 标题和主菜单的中文 LOGO，没有替换时返回 NULL
+void *CN_LogoLump(int lumpnum);
+
 // 状态弹窗
 patch_t *CN_ErasePopupLabels(patch_t *src, boolean fill);
 void CN_DrawPopupLabels(void);
