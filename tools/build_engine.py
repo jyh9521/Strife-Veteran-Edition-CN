@@ -165,7 +165,7 @@ def build(game: Path, sdl2: Path, src: Path, work: Path, incremental=False, stea
         o = obj / ("_".join(f.relative_to(src).parts)[:-2] + ".obj")
         if incremental and o.exists() and o.stat().st_mtime > max(f.stat().st_mtime, newest_header):
             return o, ""
-        return o, run(["cl", *flags, f"/Fo{o}", f], env, work)
+        return o, run(["cl", *flags, f"/Fo{o}", f.relative_to(src)], env, src)  # 相对路径，程序里不会带上本机目录
 
     newest_header = max(h.stat().st_mtime for h in s.rglob("*.h"))
     with ThreadPoolExecutor(max(2, (os.cpu_count() or 4) // 2)) as ex:

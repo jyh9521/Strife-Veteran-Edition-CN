@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EXE, BACKUP, PACK = "strife-ve.exe", "strife-ve-original.exe", "strife-cn.wad"
+NOTICE = "strife-cn-license.txt"  # 安装器放的许可说明
 
 
 def digest(path: Path) -> str:
@@ -46,6 +47,7 @@ def restore(game: Path, original: str) -> None:
         replace(kept, live)
         kept.unlink()
     (game / PACK).unlink(missing_ok=True)
+    (game / NOTICE).unlink(missing_ok=True)
 
 
 def main():

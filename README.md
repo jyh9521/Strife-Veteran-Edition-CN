@@ -34,6 +34,16 @@ python tools/install.py --game "<游戏目录>" --restore
 
 适用于 Steam 版（buildid 7919178）。GOG 版没有测试。
 
+## 安装器
+
+`冲突老兵版-汉化安装器-1.0.0.exe` 是给玩家用的安装程序，在 Windows 10 和 11 上双击运行，不需要另装运行库。它会：
+
+- 从 Steam 的游戏库里自动找到游戏，找不到时可以手动选择文件夹。
+- 核对游戏版本，备份原版程序，再安装汉化。已经装过旧版的会更新。
+- 随时还原成原版。存档和设置不受影响。
+
+安装器里只有重新编译的程序、译文和字库，不含原版游戏的素材。它没有数字签名，Windows 可能提示“未知发布者”。
+
 ## 从源码构建
 
 需要：
@@ -49,9 +59,10 @@ python tools/install.py --game "<游戏目录>" --restore
 python -m pip install -r requirements.txt
 python tools/build_engine.py --game "<游戏目录>" --sdl2 "<SDL2 目录>"
 python tools/build_wad.py
+python tools/build_installer.py
 ```
 
-构建脚本只读取游戏目录，结果写在 `build/`。运行测试：
+构建脚本只读取游戏目录，结果写在 `build/`，安装器在 `dist/`。开发时也可以用 `python tools/install.py --game "<游戏目录>"` 直接安装。运行测试：
 
 ```powershell
 python -m unittest discover -s tests

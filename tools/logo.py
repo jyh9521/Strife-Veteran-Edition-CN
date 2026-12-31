@@ -94,11 +94,11 @@ class Painter:
             cv2.circle(a, (int(rng.integers(0, w)), int(rng.integers(0, h))), 2 * SS, float(rng.uniform(110, 150)), -1)
         return np.stack([a, a, a * 1.02], -1)
 
-    def draw(self, W, H, left, top, sx, sy, rim, depth, vanish, machine):
+    def draw(self, W, H, left, top, sx, sy, rim, depth, vanish, machine, glyphs=(CHONG, TU)):
         """画“冲突”两个字，返回 RGB 和不透明度。"""
         im = Image.new("L", (W, H), 0)
         d = ImageDraw.Draw(im)
-        for k, glyph in enumerate((CHONG, TU)):
+        for k, glyph in enumerate(glyphs):
             for solid, pts in glyph:
                 d.polygon([(left + (x + k * 113) * sx, top + y * sy) for x, y in pts], fill=255 if solid else 0)
         mask = (np.array(im) > 127).astype(np.uint8)
