@@ -147,7 +147,7 @@ END""")
 
     env = build_engine.vc_env()
     build_engine.run(["rc", "/nologo", f"/I{SRC}", "/fosetup.res", "setup.rc"], env, OUT)
-    out = ROOT / "dist" / f"冲突老兵版-汉化安装器-{cfg['version']}.exe"
+    out = ROOT / "dist" / f"Strife-Veteran-Edition-CN-v{cfg['version']}.exe"
     out.parent.mkdir(exist_ok=True)
     build_engine.run(["cl", "/nologo", "/O2", "/MT", "/EHsc", "/W3", "/utf-8", "/std:c++17", "/DUNICODE", "/D_UNICODE",
                       "/DWINVER=0x0A00", "/D_WIN32_WINNT=0x0A00", "/Brepro", f"/I{SRC}", "/I.", SRC / "main.cpp", SRC / "core.cpp",
